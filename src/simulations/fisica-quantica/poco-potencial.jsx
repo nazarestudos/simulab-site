@@ -46,7 +46,7 @@ function geom(view) {
   const stageW = compact ? w : w * 0.62
   const wx0 = 64
   const pxPerNm = (stageW - wx0 - 70) / L_MAX
-  const top = h * 0.14, base = h * 0.80
+  const top = Math.max(h * 0.14, 74), base = h * 0.80
   return { compact, stageW, wx0, pxPerNm, top, base }
 }
 
@@ -100,9 +100,8 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
     ctx.beginPath()
     ctx.moveTo(wx0, top - 6); ctx.lineTo(wx0, base); ctx.lineTo(wx1, base); ctx.lineTo(wx1, top - 6)
     ctx.stroke()
-    text(ctx, 'V = ∞', wx0 - 6, top + 10, { size: 9, color: C.muted, align: 'right' })
-    text(ctx, 'V = ∞', wx1 + 6, top + 10, { size: 9, color: C.muted })
-    text(ctx, `L = ${L.toFixed(2)} nm`, (wx0 + wx1) / 2, base + 18, { size: 10, weight: 700, color: C.ink, align: 'center' })
+    text(ctx, 'V=∞', wx0 - 3, top + 34, { size: 9, color: C.muted, align: 'right' })
+    text(ctx, 'V=∞', wx1 + 3, top + 34, { size: 9, color: C.muted })
 
     // ── Níveis de energia (escala real: Eₙ ∝ n²) ──────────────────
     for (const e of [0, eTop / 2, eTop]) {
@@ -164,6 +163,11 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
     }
 
     ctx.restore()
+
+    // depois da onda, com fundo: a parte negativa de ψ passa por aqui
+    ctx.fillStyle = C.bg
+    ctx.fillRect((wx0 + wx1) / 2 - 40, base + 6, 80, 17)
+    text(ctx, `L = ${L.toFixed(2)} nm`, (wx0 + wx1) / 2, base + 18, { size: 10, weight: 700, color: C.ink, align: 'center' })
 
     // alça na parede direita
     handle(ctx, wx1, (top + base) / 2, 8, s.hover || s.drag, C.ink)

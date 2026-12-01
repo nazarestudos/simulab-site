@@ -260,12 +260,13 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
         ctx.lineWidth = 1
         ctx.beginPath(); ctx.moveTo(ox, Y(s.hmax)); ctx.lineTo(X(s.b.x), Y(s.hmax)); ctx.stroke()
         ctx.setLineDash([])
-        text(ctx, `${s.hmax.toFixed(1).replace('.', ',')} m`, ox + 6, Y(s.hmax) - 6, { size: 10, weight: 700, color: Q.potential })
+        // no começo do voo, ficaria em cima do ângulo
+        if (Y(s.hmax) < oy - 30) text(ctx, `${s.hmax.toFixed(1).replace('.', ',')} m`, ox + 6, Y(s.hmax) - 6, { size: 10, weight: 700, color: Q.potential })
       }
       if (!s.flying && s.last) {
         ctx.fillStyle = Q.warn
         ctx.fillRect(X(s.last.R) - 4, oy - 4, 8, 8)
-        text(ctx, `${s.last.R.toFixed(1).replace('.', ',')} m`, X(s.last.R), oy - 12,
+        text(ctx, `${s.last.R.toFixed(1).replace('.', ',')} m`, X(s.last.R), X(s.last.R) < ox + 90 ? oy - 28 : oy - 12,
           { size: 11, weight: 700, color: Q.warn, align: 'center' })
       }
 
@@ -273,8 +274,8 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
       if (s.flying) {
         const vs = VS
         const bx = X(s.b.x), by = Y(s.b.y)
-        arrow(ctx, bx, by, bx + s.b.vx * vs, by, { color: Q.kinetic, width: 2, label: 'vₓ' })
-        arrow(ctx, bx, by, bx, by - s.b.vy * vs, { color: Q.potential, width: 2, label: 'vᵧ' })
+        arrow(ctx, bx, by, bx + s.b.vx * vs, by, { color: Q.kinetic, width: 2, label: bx > ox + 76 ? 'vₓ' : undefined })
+        arrow(ctx, bx, by, bx, by - s.b.vy * vs, { color: Q.potential, width: 2, label: bx > ox + 76 ? 'vᵧ' : undefined })
         arrow(ctx, bx, by, bx + s.b.vx * vs, by - s.b.vy * vs, { color: Q.velocity, width: 2.4 })
         glow(ctx, bx, by, 6, A, 0.9)
       }

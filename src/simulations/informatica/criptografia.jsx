@@ -199,8 +199,8 @@ export default function CriptografiaCanvas({ params, running, resetKey }) {
     ctx.fillRect(lx, ty - 6, 8, 6)
     text(ctx, 'esperado (português)', lx + 12, ty, { size: 8, color: C.muted })
     ctx.fillStyle = Q.danger
-    ctx.fillRect(lx + 130, ty - 6, 8, 6)
-    text(ctx, 'observado (cifrado)', lx + 142, ty, { size: 8, color: C.muted })
+    ctx.fillRect(lx + 146, ty - 6, 8, 6)
+    text(ctx, 'observado (cifrado)', lx + 158, ty, { size: 8, color: C.muted })
 
     ty += 22
     text(ctx, `chave quebrada em 25 tentativas: +${best.k}`, lx, ty,

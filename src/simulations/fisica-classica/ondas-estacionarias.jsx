@@ -158,7 +158,7 @@ export default function OndasEstacionariasCanvas({ params, running, resetKey }) 
 
     caption(ctx, `${n}º harmônico: ${n} ${n > 1 ? 'ventres' : 'ventre'}, ${n + 1} nós`, 16, 24, A)
     if (showTravel) {
-      legend(ctx, Math.max(16, w - 372), 24, [
+      legend(ctx, w < 700 ? 16 : w - 372, w < 700 ? 44 : 24, [
         { label: 'onda que vai', color: Q.kinetic },
         { label: 'onda que volta', color: Q.potential },
         { label: 'soma', color: A },
@@ -173,7 +173,7 @@ export default function OndasEstacionariasCanvas({ params, running, resetKey }) 
     ctx.strokeStyle = C.line
     ctx.lineWidth = 1
     ctx.beginPath(); ctx.moveTo(x0, base + 0.5); ctx.lineTo(x1, base + 0.5); ctx.stroke()
-    caption(ctx, 'Frequências que cabem na corda (clique para escolher)', x0, specY - 22, C.dim)
+    caption(ctx, w < 700 ? 'Frequências em Hz (toque numa delas)' : 'Frequências que cabem na corda (clique para escolher)', x0, specY - 22, C.dim)
     for (let i = 1; i <= N_MAX; i++) {
       const hx = sx(i * f1)
       const on = i === n
@@ -181,7 +181,7 @@ export default function OndasEstacionariasCanvas({ params, running, resetKey }) 
       const hh = on ? specH * 0.9 : specH * 0.55
       ctx.fillStyle = on ? A : hot ? C.ink : C.faint
       ctx.fillRect(hx - (on ? 3 : 2), base - hh, on ? 6 : 4, hh)
-      text(ctx, `${(i * f1).toFixed(i * f1 < 100 ? 1 : 0).replace('.', ',')} Hz`, hx, base + 15,
+      text(ctx, `${(i * f1).toFixed(i * f1 < 100 ? 1 : 0).replace('.', ',')}${w < 700 ? '' : ' Hz'}`, hx, base + 15,
         { size: 10, weight: on ? 700 : 500, color: on ? C.ink : C.muted, align: 'center' })
       text(ctx, i === 1 ? 'f₁' : `${i}·f₁`, hx, base - hh - 7,
         { size: 10, weight: on ? 700 : 500, color: on ? A : C.muted, align: 'center' })

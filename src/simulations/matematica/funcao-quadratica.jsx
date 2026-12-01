@@ -86,7 +86,7 @@ export default function FuncaoQuadraticaCanvas({ params, running, resetKey }) {
       if (gx !== 0 && gx % every === 0) text(ctx, `${gx}`, X(gx), oy + 15, { size: 9, color: C.muted, align: 'center' })
     }
     for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
-      if (gy !== 0 && gy % every === 0) text(ctx, `${gy}`, X(0) - 6, Y(gy) + 4, { size: 9, color: C.muted, align: 'right' })
+      if (gy !== 0 && gy % every === 0 && Y(gy) > 74 && Math.abs(Y(gy) - Y(c)) > 12) text(ctx, `${gy}`, X(0) - 6, Y(gy) + 4, { size: 9, color: C.muted, align: 'right' })
     }
 
     // ── Eixo de simetria ──────────────────────────────────────────
@@ -149,7 +149,8 @@ export default function FuncaoQuadraticaCanvas({ params, running, resetKey }) {
     if (!line && Y(yv) > 4 && Y(yv) < h - 4) {
       ctx.fillStyle = Q.kinetic
       ctx.fillRect(X(xv) - 4.5, Y(yv) - 4.5, 9, 9)
-      text(ctx, `V (${fmt(xv)}; ${fmt(yv)})`, X(xv) + 12, Y(yv) + (a > 0 ? 18 : -10), { size: 10, weight: 700, color: Q.kinetic })
+      const nearAxis = Math.abs(Y(yv) - oy) < 26   // longe dos números do eixo e das raízes
+      text(ctx, `V (${fmt(xv)}; ${fmt(yv)})`, X(xv) + 12, nearAxis ? oy - 32 : Y(yv) + (a > 0 ? 18 : -10), { size: 10, weight: 700, color: Q.kinetic })
       handle(ctx, X(xv), Y(yv), 6, s.hover === 'v' || s.drag === 'v', Q.kinetic)
     }
 
@@ -162,7 +163,7 @@ export default function FuncaoQuadraticaCanvas({ params, running, resetKey }) {
           ? { t: 'Δ = 0: o vértice encosta no eixo, uma raiz dupla', c: Q.warn }
           : { t: 'Δ positivo: a parábola corta o eixo x em duas raízes', c: Q.potential }
     const hintY = caption(ctx, est.t, 16, 24, est.c, stageW - 28)
-    if (!s.moved) caption(ctx, 'Arraste o vértice V ou o ponto c', 16, hintY + 4, C.dim)
+    if (!s.moved && Y(c) > 66) caption(ctx, 'Arraste o vértice V ou o ponto c', 16, hintY + 4, C.dim)
 
     // ── Leituras ──────────────────────────────────────────────────
     const sg = v => (v >= 0 ? '+' : '−')

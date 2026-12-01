@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   plot, glow, hexA, clamp, rng, mix,
 } from '../engine'
 
@@ -208,8 +208,8 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
     caption(ctx, st.t, 20, 24, st.c)
 
     if (df < 0.5) {
-      text(ctx, 'membrana espessada — como numa fibrose ou num edema pulmonar',
-        20, h - 14, { size: 9, color: Q.warn })
+      footnote(ctx, 'membrana espessada — como numa fibrose ou num edema pulmonar',
+        20, h - 14, stageW - 32, { size: 9, color: Q.warn })
     }
 
     if (compact) return

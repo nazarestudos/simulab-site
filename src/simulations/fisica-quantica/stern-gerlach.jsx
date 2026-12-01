@@ -128,7 +128,7 @@ export default function SternGerlachCanvas({ params, running, resetKey }) {
     ctx.strokeRect(x1 - boxW / 2 + 0.5, cy - boxH / 2 + 0.5, boxW, boxH)
     text(ctx, 'N', x1, cy - boxH / 2 + 15, { size: 10, weight: 700, color: filter ? A : C.muted, align: 'center' })
     text(ctx, 'S', x1, cy + boxH / 2 - 7, { size: 10, weight: 700, color: filter ? A : C.muted, align: 'center' })
-    text(ctx, filter ? '1º ímã: eixo z' : '1º ímã desligado', x1, cy + boxH / 2 + 18, { size: 9, color: filter ? C.dim : C.muted, align: 'center' })
+    text(ctx, filter ? '1º ímã: eixo z' : '1º ímã desligado', x1, compact ? cy - boxH / 2 - 10 : cy + boxH / 2 + 18, { size: 9, color: filter ? C.dim : C.muted, align: 'center' })
 
     // anteparo que barra os "para baixo"
     const xStop = X(U_SG1 + 0.12), yStop = cy + boxH * 0.42
@@ -199,8 +199,8 @@ export default function SternGerlachCanvas({ params, running, resetKey }) {
       ctx.fillRect(x - 1.8, y - 1.8, 3.6, 3.6)
     }
 
-    caption(ctx, 'só existem dois resultados — nunca um valor intermediário', 16, 24, A)
-    if (!s.moved) caption(ctx, 'gire o segundo ímã arrastando a ponta da seta', 16, 44, C.dim)
+    const hintY = caption(ctx, 'só existem dois resultados — nunca um valor intermediário', 16, 24, A, stageW - 28)
+    if (!s.moved) caption(ctx, 'gire o segundo ímã arrastando a ponta da seta', 16, hintY + 4, C.dim, stageW - 28)
 
     // contagem em barras sob o aparato
     const by = h * 0.80, bw = stageW - 60

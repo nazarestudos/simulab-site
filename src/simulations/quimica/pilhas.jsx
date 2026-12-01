@@ -150,7 +150,8 @@ export default function PilhasCanvas({ params, running, resetKey }) {
       if (d < segA)            { ex = elx; ey = (by - 26) - d }
       else if (d < segA + segB) { ex = elx + (d - segA); ey = wy }
       else                      { ex = erx; ey = wy + (d - segA - segB) }
-      if (!s.dead) glow(ctx, ex, ey, 2.2, Q.field, 0.6)
+      // dentro do voltímetro eles cobririam o número
+      if (!s.dead && Math.hypot(ex - vx, ey - wy) > 29) glow(ctx, ex, ey, 2.2, Q.field, 0.6)
     }
     if (!s.dead) {
       text(ctx, 'e⁻ →', vx, wy - 34, { size: 9, weight: 700, color: Q.field, align: 'center' })
@@ -206,8 +207,9 @@ export default function PilhasCanvas({ params, running, resetKey }) {
       ctx.lineWidth = 1
       ctx.strokeRect(ex + 0.5, by - 26 + 0.5, ew, bh * 0.80 + 26)
 
-      text(ctx, eLabel, x + bw / 2, by - 34, { size: 11, weight: 700, color: electrodeCol, align: 'center' })
-      text(ctx, sign, x + bw / 2, by - 48, { size: 12, weight: 700, color: sign === '−' ? Q.negative : Q.positive, align: 'center' })
+      // ao lado do fio, e não em cima dele
+      text(ctx, eLabel, x + bw / 2 + 12, by - 34, { size: 11, weight: 700, color: electrodeCol })
+      text(ctx, sign, x + bw / 2 - 12, by - 34, { size: 12, weight: 700, color: sign === '−' ? Q.negative : Q.positive, align: 'right' })
 
       caption(ctx, label, x, by + bh + 18, C.muted)
       text(ctx, sol, x, by + bh + 34, { size: 9.5, weight: 700, color: col })

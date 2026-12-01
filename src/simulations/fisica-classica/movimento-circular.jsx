@@ -154,8 +154,11 @@ export default function MovimentoCircularCanvas({ params, running, resetKey }) {
       ctx.strokeStyle = hexA(C.ink, 0.45)
       ctx.lineWidth = 1.2
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke()
+      // rótulos ao LADO da linha (na direção da tangente): r atrás, F à
+      // frente. O de r é largo, então se afasta mais na horizontal.
+      const rOff = 13 + 18 * Math.abs(tx)
       text(ctx, `r = ${String(r).replace('.', ',')} m`,
-        (cx + px) / 2 - ty * 14, (cy + py) / 2 + tx * 14 + 4,
+        (cx + px) / 2 - tx * rOff, (cy + py) / 2 - ty * rOff + 4,
         { size: 10, color: C.dim, align: 'center' })
 
       // F_c: sempre para o centro, em escala fixa (pode passar dele).
@@ -163,7 +166,7 @@ export default function MovimentoCircularCanvas({ params, running, resetKey }) {
       const fLen = Math.min((Fc / (FORCES[p.escala ?? 0] ?? FORCES[0])) * 70, 150)
       if (fLen > 2) {
         arrow(ctx, px, py, px + ux * fLen, py + uy * fLen, { color: Q.force, width: 2.4 })
-        text(ctx, 'F', px + ux * fLen * 0.55 + ty * 13, py + uy * fLen * 0.55 - tx * 13 + 4,
+        text(ctx, 'F', px + ux * Math.max(fLen * 0.55, 22) + tx * 13, py + uy * Math.max(fLen * 0.55, 22) + ty * 13 + 4,
           { size: 11, weight: 700, color: Q.force, align: 'center' })
       }
     } else {

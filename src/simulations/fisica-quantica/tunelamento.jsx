@@ -134,7 +134,7 @@ export default function TunelamentoCanvas({ params, running, resetKey }) {
     ctx.moveTo(gx, eY); ctx.lineTo(gx + gw, eY)
     ctx.stroke()
     ctx.setLineDash([])
-    text(ctx, `E = ${E} eV`, gx + gw, eY - 6,
+    text(ctx, `E = ${E} eV`, gx + gw, compact ? Math.max(eY - 6, gy + 26) : eY < 20 ? eY + 16 : eY - 6,
       { size: 9, weight: 700, color: tunneling ? Q.warn : Q.potential, align: 'right' })
 
     // ══ FUNÇÃO DE ONDA ═══════════════════════════════════════════

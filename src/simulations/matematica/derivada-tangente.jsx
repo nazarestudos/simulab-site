@@ -117,7 +117,9 @@ export default function DerivadaTangenteCanvas({ params, running, resetKey }) {
     ctx.stroke()
     if (hh * ppu > 26) {
       text(ctx, 'h', (X(x0) + X(xQ)) / 2, Y(yP) + (yQ >= yP ? 15 : -7), { size: 10, weight: 700, color: C.ink, align: 'center' })
-      text(ctx, 'Δy', X(xQ) + 7, (Y(yP) + Y(yQ)) / 2 + 4, { size: 10, weight: 700, color: C.ink })
+      let dyY = (Y(yP) + Y(yQ)) / 2 + 4
+      if (Math.abs(dyY - (oy + 15)) < 11) dyY = oy - 5      // fora dos números do eixo
+      if (Math.abs(Y(yP) - Y(yQ)) > 38) text(ctx, 'Δy', X(xQ) + 7, dyY, { size: 10, weight: 700, color: C.ink })
     }
 
     // ── Pontos ────────────────────────────────────────────────────

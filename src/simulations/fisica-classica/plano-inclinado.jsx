@@ -25,6 +25,7 @@ const A = ACCENT['fisica-classica']
 const G = 9.8
 const FORCES = [40, 200]   // N — força que mede 80 px, escolhida pela pessoa
 const RAD = Math.PI / 180
+const MAX_ANG = 75 * Math.PI / 180      // limite do slider
 const RAMP = 4.0      // m — comprimento da rampa
 const START = 0.35    // m — onde o bloco é largado (a partir do topo)
 const PAUSE = 1.4     // s parado no pé da rampa antes de rearmar
@@ -33,10 +34,11 @@ function geom(view, th) {
   const { w, h } = view
   const compact = w < 640
   const stageW = compact ? w : w * 0.58
-  const groundY = h - 44
-  const footX = stageW - 34                        // pé da rampa (canto do ângulo)
-  // comprimento em px: o maior que cabe em largura E em altura
-  const Lpx = Math.min((footX - 46) / Math.cos(th), (groundY - 58) / Math.sin(th))
+  const groundY = h - 52
+  const footX = stageW - 50                        // pé da rampa (canto do ângulo)
+  // Escala FIXA: a rampa mede sempre 4 m, então tem sempre o mesmo
+  // comprimento na tela — o maior que cabe deitada E no ângulo máximo.
+  const Lpx = Math.min(footX - 48, (groundY - 72) / Math.sin(MAX_ANG))
   return {
     compact, stageW, groundY, footX, Lpx,
     ppm: Lpx / RAMP,
@@ -118,7 +120,8 @@ export default function PlanoInclinadoCanvas({ params, running, resetKey }) {
       ctx.strokeStyle = C.muted
       ctx.lineWidth = 1
       ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx - ox * 7, my - oy * 7); ctx.stroke()
-      if (k > 0 && k < RAMP) text(ctx, `${k} m`, mx - ox * 19, my - oy * 19 + 4, { size: 9, color: C.muted, align: 'center' })
+      // rampa curta (celular pequeno): a última marca cairia sobre o ângulo
+      if (k > 0 && k < RAMP && (k < 3 || ppm > 64)) text(ctx, `${k} m`, mx - ox * 19, my - oy * 19 + 4, { size: 9, color: C.muted, align: 'center' })
     }
 
     // ângulo no pé
@@ -169,13 +172,14 @@ export default function PlanoInclinadoCanvas({ params, running, resetKey }) {
     ctx.stroke()
     ctx.setLineDash([])
 
-    arrow(ctx, cxB, cyB, cxB, cyB + m * G * fs, { color: hexA(C.ink, 0.6), width: 1.8, label: 'P' })
+    arrow(ctx, cxB, cyB, cxB, cyB + m * G * fs, { color: hexA(C.ink, 0.6), width: 1.8, label: 'P', labelOff: 13 })
     arrow(ctx, cxB, cyB, cxB + ox * N * fs, cyB + oy * N * fs, { color: Q.force, width: 2.2, label: 'N' })
     arrow(ctx, cxB, cyB, cxB + dx * Ppar * fs, cyB + dy * Ppar * fs, { color: Q.kinetic, width: 2.2, label: 'P∥' })
     if (fat > 0.05) {
       arrow(ctx, cxB, cyB, cxB - dx * fat * fs, cyB - dy * fat * fs, { color: Q.thermal, width: 2.2, label: 'f' })
     }
-    text(ctx, `${String(m).replace('.', ',')} kg`, cxB + ox * (side / 2 + 16), cyB + oy * (side / 2 + 16) + 4,
+    text(ctx, `${String(m).replace('.', ',')} kg`, // na diagonal: nem sobre N, nem sobre o atrito
+      cxB + (ox - dx) * (side / 2 + 12), cyB + (oy - dy) * (side / 2 + 12) + 4,
       { size: 10, weight: 700, color: C.ink, align: 'center' })
 
     // ── Estado ────────────────────────────────────────────────────

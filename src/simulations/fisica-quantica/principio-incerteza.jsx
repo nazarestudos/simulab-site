@@ -29,7 +29,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   plot, hexA, clamp, handle, sci,
 } from '../engine'
 
@@ -61,7 +61,7 @@ function boxes(view) {
   const compact = w < 700
   const stageW = compact ? w : w * 0.60
   const bx = 52, bw = stageW - bx - 24
-  const hh = (h - 150) / 2
+  const hh = (h - (compact ? 186 : 150)) / 2       // no celular, a frase de baixo tem 2 linhas
   return { compact, stageW, top: { x: bx, y: 44, w: bw, h: hh }, bot: { x: bx, y: 44 + hh + 62, w: bw, h: hh } }
 }
 
@@ -127,12 +127,12 @@ export default function PrincipioIncertezaCanvas({ params, running, resetKey }) 
       series: [{ points: mom, color: Q.velocity, width: 2.2, fill: true }],
     })
 
-    caption(ctx, evolve && f < 1.01 ? 'neste tempo, o pacote quase não se espalha'
-      : evolve ? `livre, o pacote se espalha: Δx já é ${f.toFixed(2)}× o inicial`
-      : sigma < 0.2 ? 'posição bem definida → momento quase desconhecido'
-      : sigma > 1.2 ? 'momento bem definido → posição espalhada'
-      : 'apertar um dos dois alarga o outro', 16, h - 12, C.dim)
-    if (!s.moved && !evolve) text(ctx, 'arraste a borda do pacote', hx + 16, hy + 20, { size: 9, color: Q.warn })
+    footnote(ctx, evolve && f < 1.01 ? 'Neste tempo, o pacote quase não se espalha'
+      : evolve ? `Livre, o pacote se espalha: Δx já é ${f.toFixed(2)}× o inicial`
+      : sigma < 0.2 ? 'Posição bem definida → momento quase desconhecido'
+      : sigma > 1.2 ? 'Momento bem definido → posição espalhada'
+      : 'Apertar um dos dois alarga o outro', 16, h - 12, compact ? w - 28 : bot.w * 0.7, { size: 9.5, color: C.dim })
+    if (!s.moved && !evolve) text(ctx, 'arraste a borda do pacote', Math.min(hx + 16, stageW - 148), hy + (compact ? 36 : 20), { size: 9, color: Q.warn })
 
     // ── Leituras ──────────────────────────────────────────────────
     const dpEv = (HBARC * sk)                                  // Δp·c em eV

@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   hexA, clamp, rng, glow, lerp,
 } from '../engine'
 
@@ -143,8 +143,8 @@ export default function MitoseCanvas({ params, running, resetKey }) {
           4 + rand() * 5, Q.danger, 0.6)
       }
       caption(ctx, 'APOPTOSE — a célula se autodestruiu', 20, 24, Q.danger)
-      text(ctx, 'p53 detectou dano irreparável no DNA e acionou a morte programada.',
-        20, h - 30, { size: 9, color: C.dim })
+      footnote(ctx, 'p53 detectou dano irreparável no DNA e acionou a morte programada.',
+        20, h - 30, stageW - 32, { size: 9, color: C.dim })
       text(ctx, 'Melhor morrer do que se dividir com o genoma quebrado.',
         20, h - 16, { size: 9, color: C.muted })
     } else {

@@ -161,7 +161,7 @@ export default function ColisoesCanvas({ params, running, resetKey }) {
       ctx.strokeStyle = hexA(color, 0.8)
       ctx.lineWidth = 1.3
       ctx.strokeRect(cx - cw / 2 + 0.5, cy + 0.5, cw, ch)
-      text(ctx, `${m.toFixed(1)} kg`, cx, cy + ch / 2 + 4,
+      text(ctx, `${m.toFixed(1)}${cw > 46 ? ' kg' : ''}`, cx, cy + ch / 2 + 4,
         { size: 9, weight: 700, color: C.ink, align: 'center' })
       text(ctx, label, cx, cy - 22, { size: 9, weight: 700, color, align: 'center' })
 

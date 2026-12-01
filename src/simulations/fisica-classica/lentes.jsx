@@ -79,7 +79,7 @@ export default function LentesCanvas({ params, running, resetKey }) {
       ctx.fillRect(X(u), cy, 1, 5)
       text(ctx, `${Math.abs(u)}`, X(u), cy + 18, { size: 9, color: C.muted, align: 'center' })
     }
-    text(ctx, 'cm', w - 10, cy + 32, { size: 9, color: C.muted, align: 'right' })
+    text(ctx, 'cm', w - 10, cy - 8, { size: 9, color: C.muted, align: 'right' })
 
     // ── Raios (recortados à bancada) ──────────────────────────────
     ctx.save()
@@ -164,12 +164,15 @@ export default function LentesCanvas({ params, running, resetKey }) {
 
     // ── Objeto ────────────────────────────────────────────────────
     arrow(ctx, xo, cy, xo, yo, { color: Q.velocity, width: 2.8 })
-    text(ctx, 'objeto', xo - 12, (cy + yo) / 2 + 4, { size: 10, weight: 700, color: Q.velocity, align: 'right' })
+    const inner = xo < 64                         // perto da borda: rótulo do lado de dentro
+    text(ctx, 'objeto', xo + (inner ? 12 : -12), (cy + yo) / 2 + 4, { size: 10, weight: 700, color: Q.velocity, align: inner ? 'left' : 'right' })
     handle(ctx, xo, yo, 6, s.hover === 'o' || s.drag === 'o', Q.velocity)
 
     if (!noInf && xi > 20 && xi < w - 20) {
       // ao lado da seta, do lado de fora (longe da lente), a meia altura
-      const ly = clamp((cy + yi) / 2 + 4, 58, benchH - 8)
+      // sem cair sobre a régua; a virtual fica do lado do objeto, então desce
+      let ly = clamp((cy + yi) / 2 + 4, 58, benchH - 8)
+      if (virtual || (ly > cy - 4 && ly < cy + 50)) ly = Math.min(cy + 54, benchH - 8)
       text(ctx, virtual ? 'imagem virtual' : 'imagem real', xi + (virtual ? -12 : 12), ly,
         { size: 10, weight: 700, color: virtual ? Q.field : Q.warn, align: virtual ? 'right' : 'left' })
     }

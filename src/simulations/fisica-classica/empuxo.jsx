@@ -44,7 +44,7 @@ function geom(view) {
   const { w, h } = view
   const compact = w < 640
   const stageW = compact ? w : w * 0.56
-  const floorY = h - 78
+  const floorY = h - 86
   const ppm = Math.min((stageW - 96) / 4, (floorY - 40) / TANK_H)
   const tankX = (stageW - 4 * ppm) / 2 + 8
   return { compact, stageW, floorY, ppm, tankX, cx: tankX + 2 * ppm }

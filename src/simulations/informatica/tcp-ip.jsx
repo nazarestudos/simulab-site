@@ -141,10 +141,10 @@ export default function TcpIpCanvas({ params, running, resetKey }) {
     // torres
     const host = (x, label, col) => {
       ctx.fillStyle = hexA(col, 0.14)
-      ctx.fillRect(x - 32, top - 34, 64, 26)
+      ctx.fillRect(x - 37, top - 34, 74, 26)
       ctx.strokeStyle = hexA(col, 0.7)
       ctx.lineWidth = 1.2
-      ctx.strokeRect(x - 31.5, top - 33.5, 63, 26)
+      ctx.strokeRect(x - 36.5, top - 33.5, 73, 26)
       text(ctx, label, x, top - 17, { size: 9, weight: 700, color: col, align: 'center' })
       // linha do tempo
       ctx.strokeStyle = hexA(C.ink, 0.10)

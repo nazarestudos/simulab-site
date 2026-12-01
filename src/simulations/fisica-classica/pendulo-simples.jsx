@@ -38,7 +38,10 @@ function geom(view, L, plotsOn) {
   const oy = h * 0.13
   // Escala fixa: o fio de 2,5 m ocupa a altura útil. Um fio de 0,25 m
   // aparece curto porque ELE É curto — a escala não mente.
-  const ppm = (h - oy - 52) / L_MAX
+  // No celular falta largura: a escala também tem de caber o fio mais
+  // longo largado a 30°. Continua sem depender dos controles.
+  const tall = (h - oy - 52) / L_MAX
+  const ppm = compact ? Math.min(tall, (stageW / 2 - 24) / (L_MAX * 0.5)) : tall
   return { compact, stageW, ox, oy, ppm, Lpx: L * ppm }
 }
 
@@ -223,7 +226,7 @@ export default function PenduloSimplesCanvas({ params, running, resetKey }) {
       arrow(ctx, bx, by, bx + tx * ft * vScale, by + ty * ft * vScale,
         { color: Q.force, width: 1.8, label: 'F' })
       if (Math.abs(v) > 0.05) {
-        arrow(ctx, bx, by, bx + tx * v * 13, by + ty * v * 13, { color: Q.velocity, width: 1.8, label: 'v' })
+        arrow(ctx, bx, by, bx + tx * v * 13, by + ty * v * 13, { color: Q.velocity, width: 1.8, label: 'v', labelOff: 13 })
       }
     }
 
@@ -270,6 +273,10 @@ export default function PenduloSimplesCanvas({ params, running, resetKey }) {
 
     // Escala
     text(ctx, `escala: 1 m = ${ppm.toFixed(0)} px`, 22, 24, { size: 9, color: C.muted })
+
+    if (Lpx * Math.sin((p.amplitude ?? 30) * Math.PI / 180) > stageW / 2 - 8) {
+      caption(ctx, 'o prumo sai da tela: diminua o fio ou o ângulo', 22, h - 12, Q.warn, stageW - 34)
+    }
 
     if (compact) return
 

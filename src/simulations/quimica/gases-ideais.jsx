@@ -127,8 +127,8 @@ export default function GasesIdeaisCanvas({ params, running, resetKey }) {
     const stageW = compact ? w : w * 0.52
 
     // ── Cilindro ──────────────────────────────────────────────────
-    const cw = Math.min(stageW * 0.46, 180)
-    const cx = stageW * 0.42 - cw / 2
+    const cw = compact ? stageW * 0.38 : Math.min(stageW * 0.46, 180)
+    const cx = compact ? 58 : stageW * 0.42 - cw / 2      // no celular, deixa lugar para a caixa
     const cyTop = h * 0.10
     const ch = h * 0.74
 
@@ -205,7 +205,7 @@ export default function GasesIdeaisCanvas({ params, running, resetKey }) {
     const CAL = (N_MOL * R / 100) / (0.01 * N_PART * 26 * 26 / 300)
     const pMeasKPa = s.pSm * CAL
 
-    const mx = compact ? w - 150 : stageW - 118
+    const mx = compact ? w - 130 : stageW - 118
     const my = h * 0.20
 
     panel(ctx, mx - 8, my - 20, 132, 108)

@@ -142,7 +142,8 @@ export default function PotencialAcaoCanvas({ params, running, resetKey }) {
     const gw = leftW - gx - 26
 
     // ══ V(t) — o potencial de ação ═══════════════════════════════
-    caption(ctx, 'Potencial de membrana', gx, 24, A)
+    // no celular, a fase atual ocupa este lugar (ver o fim do desenho)
+    if (!compact) caption(ctx, 'Potencial de membrana', gx, 24, A)
     plot(ctx, { x: gx, y: 34, w: gw, h: h * 0.34 }, {
       xDomain: [t0, t1], yDomain: [-90, 60],
       xTicks: 4, yTicks: 5,
@@ -163,11 +164,11 @@ export default function PotencialAcaoCanvas({ params, running, resetKey }) {
     // Legendas ficam NA LINHA do título, à direita — empilhá-las embaixo
     // de cada gráfico não cabe em três painéis.
     const y2 = h * 0.34 + 62
-    caption(ctx, 'Comportas dos canais', gx, y2 - 10, C.muted)
-    legend(ctx, gx + 150, y2 - 8, [
-      { label: 'm  ativa Na⁺', color: Q.negative },
-      { label: 'h  inativa Na⁺', color: Q.warn },
-      { label: 'n  ativa K⁺', color: Q.field },
+    caption(ctx, compact ? 'Comportas' : 'Comportas dos canais', gx, y2 - 10, C.muted)
+    legend(ctx, gx + (compact ? 70 : 150), y2 - 8, [
+      { label: compact ? 'm Na⁺' : 'm  ativa Na⁺', color: Q.negative },
+      { label: compact ? 'h Na⁺' : 'h  inativa Na⁺', color: Q.warn },
+      { label: compact ? 'n K⁺' : 'n  ativa K⁺', color: Q.field },
     ])
     plot(ctx, { x: gx, y: y2, w: gw, h: h * 0.17 }, {
       xDomain: [t0, t1], yDomain: [0, 1],
@@ -185,8 +186,8 @@ export default function PotencialAcaoCanvas({ params, running, resetKey }) {
     const h3 = h - y3 - 46
     caption(ctx, 'Condutâncias', gx, y3 - 10, C.muted)
     legend(ctx, gx + 100, y3 - 8, [
-      { label: 'g_Na  dispara e já inativa', color: Q.negative },
-      { label: 'g_K  lento, repolariza', color: Q.field },
+      { label: compact ? 'g_Na' : 'g_Na  dispara e já inativa', color: Q.negative },
+      { label: compact ? 'g_K' : 'g_K  lento, repolariza', color: Q.field },
     ])
     plot(ctx, { x: gx, y: y3, w: gw, h: h3 }, {
       xDomain: [t0, t1], yDomain: [0, 40],
@@ -221,6 +222,10 @@ export default function PotencialAcaoCanvas({ params, running, resetKey }) {
 
     // Fase do ciclo e aviso de limiar ficam sob o painel, na coluna da
     // direita — o rodapé dos gráficos já está ocupado pelos eixos.
+    if (compact) {
+      caption(ctx, supra ? phase.t : 'abaixo do limiar: a membrana não dispara', gx, 24, supra ? phase.c : Q.danger)
+      return
+    }
     const rx = w - 14 - box.w
     caption(ctx, 'fase atual', rx, box.h + 34, C.muted)
     text(ctx, phase.t, rx, box.h + 50, { size: 9, weight: 700, color: phase.c })

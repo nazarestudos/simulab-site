@@ -226,7 +226,7 @@ export default function DnaCanvas({ params, running, resetKey }) {
     if (mode === 'transcricao') {
       const ry = top + s.rna * span
       glow(ctx, cx, ry, 7, Q.potential, 0.9)
-      text(ctx, 'RNA polimerase', cx + 14, ry + 3, { size: 8.5, weight: 700, color: Q.potential })
+      text(ctx, 'RNA polimerase', cx + amp + 10, ry + 3, { size: 8.5, weight: 700, color: Q.potential })
     }
 
     // ── Desnaturação ─────────────────────────────────────────────
@@ -236,7 +236,7 @@ export default function DnaCanvas({ params, running, resetKey }) {
         meltFrac > 0.75 ? 'DESNATURADO — as duas fitas se soltaram'
                         : 'as regiões A–T (2 pontes) abrem primeiro',
         20, 24, meltFrac > 0.75 ? Q.danger : Q.warn)
-      text(ctx, `${openCount}/${N_BASES} pares abertos`, 20, 40,
+      text(ctx, `${openCount}/${N_BASES} pares abertos`, 20, h - 8,
         { size: 9, color: C.muted })
     } else {
       caption(ctx, modeLabel, 20, 24, A)

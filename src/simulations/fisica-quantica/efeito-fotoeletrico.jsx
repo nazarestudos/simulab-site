@@ -181,7 +181,7 @@ export default function FotoeletricoCanvas({ params, running, resetKey }) {
     ctx.strokeRect(plateX + 0.5, cy - plateH / 2 + 0.5, 12, plateH)
     text(ctx, metal.n, plateX + 6, cy - plateH / 2 - 8,
       { size: 9.5, weight: 700, color: metal.col, align: 'center' })
-    text(ctx, `φ = ${phi} eV`, plateX + 6, cy + plateH / 2 + 16,
+    text(ctx, `φ = ${phi} eV`, Math.min(plateX + 6, stageW - 34), cy + plateH / 2 + 16,
       { size: 9, weight: 700, color: metal.col, align: 'center' })
 
     // Elétrons ejetados

@@ -146,9 +146,11 @@ export default function CircuitoEletricoCanvas({ params, running, resetKey }) {
     }
     ctx.lineTo(Rr, rY1)
     ctx.stroke()
-    text(ctx, `${R} Ω`, Rr + 22, bY + 4, { size: 10, weight: 700, color: C.ink })
+    const rx = compact ? Rr - 18 : Rr + 22      // no celular, dentro da malha
+    const ra = compact ? 'right' : 'left'
+    text(ctx, `${R} Ω`, rx, bY + 4, { size: 10, weight: 700, color: C.ink, align: ra })
     if (s.heat > 0.5) {
-      text(ctx, 'aquecendo', Rr + 22, bY + 20, { size: 8.5, color: Q.thermal })
+      text(ctx, 'aquecendo', rx, bY + 20, { size: 8.5, color: Q.thermal, align: ra })
     }
 
     // ── Elétrons ──────────────────────────────────────────────────
@@ -203,7 +205,7 @@ export default function CircuitoEletricoCanvas({ params, running, resetKey }) {
         { size: 9, weight: 700, color: Q.danger })
     }
 
-    text(ctx, 'a deriva real é ~10⁴× mais lenta que esta animação', 20, h - 16,
+    if (!compact || P <= 60) text(ctx, 'a deriva real é ~10⁴× mais lenta que esta animação', 20, h - 16,
       { size: 8.5, color: C.muted })
 
     if (compact) return

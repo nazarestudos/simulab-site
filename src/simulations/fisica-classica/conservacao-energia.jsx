@@ -162,12 +162,16 @@ export default function ConservacaoEnergiaCanvas({ params, running, resetKey }) 
     ctx.strokeStyle = C.ink
     ctx.lineWidth = 1.5
     ctx.beginPath(); ctx.moveTo(SX(-xa), SY(hE)); ctx.lineTo(SX(xa), SY(hE)); ctx.stroke()
-    text(ctx, 'energia mecânica', SX(xa) - 4, SY(hE) - 6, { size: 10, weight: 700, color: C.ink, align: 'right' })
+    // com calor, vai para baixo da linha: em cima ficam os outros rótulos
+    // e, no fundo estreito do trilho, vai para o lado de fora
+    const slim = SX(xa) - SX(-xa) < 180 && SX(xa) + 112 < stageW
+    text(ctx, 'energia mecânica', SX(xa) + (slim ? 10 : -4), slim ? SY(hE) + 4 : calor > E0 * 0.02 ? SY(hE) + 16 : SY(hE) - 6,
+      { size: 10, weight: 700, color: C.ink, align: slim ? 'left' : 'right' })
     if (calor > E0 * 0.02) {
       text(ctx, 'energia no início', stageW - 8, SY(s.h0) - 6, { size: 10, color: C.muted, align: 'right' })
       // o que desceu virou calor
       arrow(ctx, SX(0), SY(s.h0) + 2, SX(0), SY(hE) - 3, { color: Q.thermal, width: 1.8 })
-      text(ctx, 'virou calor', SX(0) + 8, (SY(s.h0) + SY(hE)) / 2 + 4, { size: 10, weight: 700, color: Q.thermal })
+      if (SY(hE) - SY(s.h0) > 30) text(ctx, 'virou calor', SX(0) + 8, (SY(s.h0) + SY(hE)) / 2 + 4, { size: 10, weight: 700, color: Q.thermal })
     }
 
     // ── Trilho ────────────────────────────────────────────────────

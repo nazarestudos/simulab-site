@@ -135,7 +135,7 @@ export default function SistemaSolarCanvas({ params, running, resetKey }) {
         const pr = clamp(pl.r * (0.5 + 0.5 * Math.min(1, ppau / 30)), 2, 11)
         glow(ctx, X, Y, pr, pl.col, 0.75)
         if (ppau * pl.a > 26) {
-          text(ctx, pl.n, X, Y - pr - 7, { size: 8.5, color: hexA(pl.col, 0.95), align: 'center' })
+          text(ctx, pl.n, clamp(X, 26, stageW - 26), Y - pr - 7, { size: 8.5, color: hexA(pl.col, 0.95), align: 'center' })
         }
         // Anel de Saturno — detalhe, mas na inclinação certa faz diferença
         if (pl.n === 'Saturno' && pr > 5) {

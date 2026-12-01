@@ -22,7 +22,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   hexA, clamp, rng, mix,
 } from '../engine'
 
@@ -176,7 +176,8 @@ export default function OrdenacaoCanvas({ params, running, resetKey }) {
 
     const padX = 18, padY = 44
     const cellW = (w - padX * 2 - (cols - 1) * 22) / cols
-    const cellH = (h - padY - 56 - (rows - 1) * 24) / rows
+    const foot = compact ? 84 : 68               // espaço das notas de rodapé
+    const cellH = (h - padY - foot - (rows - 1) * 24) / rows
 
     caption(ctx, `mesma lista de ${N} números · quem termina primeiro?`, padX, 24, A)
 
@@ -256,9 +257,9 @@ export default function OrdenacaoCanvas({ params, running, resetKey }) {
     const n2 = (N * N) / 2
     const nlogn = N * Math.log2(N)
     text(ctx, `n = ${N}  ·  n²/2 ≈ ${n2.toFixed(0)}  ·  n·log₂n ≈ ${nlogn.toFixed(0)}`,
-      18, h - 32, { size: 9, color: C.dim })
-    text(ctx, 'com 1 milhão de itens essa diferença vira: menos de 1 s contra mais de 1 semana',
-      18, h - 16, { size: 8.5, color: C.muted })
+      18, compact ? h - 44 : h - 32, { size: 9, color: C.dim })
+    footnote(ctx, 'com 1 milhão de itens essa diferença vira: menos de 1 s contra mais de 1 semana',
+      18, h - 14, w - 30)
   }, [])
 
   return (

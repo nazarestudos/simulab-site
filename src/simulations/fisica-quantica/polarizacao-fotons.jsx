@@ -126,7 +126,7 @@ export default function PolarizacaoCanvas({ params, running, resetKey }) {
     // ── Fonte e detector ──────────────────────────────────────────
     ctx.strokeStyle = C.faint; ctx.lineWidth = 1.4
     ctx.strokeRect(xSrc - 20.5, cy - 14.5, 22, 29)
-    text(ctx, 'luz comum', xSrc - 9, cy + 32, { size: 9, color: C.muted, align: 'center' })
+    text(ctx, 'luz comum', 6, cy + 32, { size: 9, color: C.muted })
     ctx.strokeStyle = C.ink; ctx.lineWidth = 2
     ctx.beginPath(); ctx.moveTo(xDet, cy - 22); ctx.lineTo(xDet, cy + 22); ctx.stroke()
     text(ctx, 'detector', xDet, cy + 40, { size: 9, color: C.muted, align: 'center' })
@@ -186,11 +186,11 @@ export default function PolarizacaoCanvas({ params, running, resetKey }) {
     ctx.lineCap = 'butt'
 
     const dark = pred[2] < 0.005
-    caption(ctx, dark ? 'polarizadores cruzados: nenhum fóton chega ao detector'
+    const hintY = caption(ctx, dark ? 'polarizadores cruzados: nenhum fóton chega ao detector'
       : mid ? 'o polarizador do meio reorienta os fótons que deixa passar'
-            : 'cada fóton passa inteiro ou é absorvido — nunca pela metade', 16, 24, dark ? Q.danger : A)
+            : 'cada fóton passa inteiro ou é absorvido — nunca pela metade', 16, 24, dark ? Q.danger : A, stageW - 28)
     if (!s.moved) caption(ctx, mid ? 'gire os polarizadores arrastando a ponta do eixo'
-      : 'gire o último arrastando a ponta do eixo, ou coloque o do meio', 16, 44, C.dim)
+      : 'gire o último arrastando a ponta do eixo, ou coloque o do meio', 16, hintY + 4, C.dim, stageW - 28)
 
     // ── Quantos sobrevivem a cada etapa ───────────────────────────
     const N0 = s.done

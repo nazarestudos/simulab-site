@@ -125,7 +125,7 @@ export default function TermodinamicaCanvas({ params, running, resetKey }) {
     ctx.beginPath()
     ctx.moveTo(xPeak + 26, y0); ctx.lineTo(xPeak + 26, yPeak)
     ctx.stroke()
-    text(ctx, `Eₐ = ${EA} kJ/mol`, xPeak + 32, (y0 + yPeak) / 2 + 3,
+    text(ctx, `Eₐ = ${EA} kJ/mol`, xPeak + 32, Math.min((y0 + yPeak) / 2 + 3, y0 - 18),
       { size: 9, weight: 700, color: Q.warn })
 
     // ΔH
@@ -146,7 +146,7 @@ export default function TermodinamicaCanvas({ params, running, resetKey }) {
       { size: 9, weight: 700, color: dhCol, align: 'right' })
 
     // Complexo ativado
-    text(ctx, 'complexo ativado', xPeak, yPeak - 10,
+    text(ctx, 'complexo ativado', xPeak, Math.min(yPeak - 10, y0 - 36),
       { size: 8.5, color: C.muted, align: 'center' })
 
     // Rótulo do regime

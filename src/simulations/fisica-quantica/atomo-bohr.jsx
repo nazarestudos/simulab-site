@@ -57,7 +57,7 @@ function geom(view, Z) {
   const stageW = compact ? w : w * 0.54
   const top = h * 0.16, bottom = h * 0.82
   const x0 = 64, x1 = stageW - 84
-  const xa = x0 + (x1 - x0) * 0.42          // coluna do elétron
+  const xa = x0 + (x1 - x0) * (compact ? 0.24 : 0.42)          // coluna do elétron
   const Y = n => top + 20 + (bottom - top - 20) * (Math.log(-energy(n, Z) / E_LO) / Math.log(E_HI / E_LO))
   return { compact, stageW, top, bottom, x0, x1, xa, Y }
 }

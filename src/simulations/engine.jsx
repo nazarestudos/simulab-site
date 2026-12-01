@@ -250,7 +250,9 @@ export function arrow(ctx, x1, y1, x2, y2, opts = {}) {
   ctx.fill()
 
   if (opts.label) {
-    text(ctx, opts.label, x2 + ux * 11, y2 + uy * 11 + 3, { size: 10, weight: 700, color, align: 'center' })
+    // labelOff afasta o rótulo para o lado (duas setas na mesma direção)
+    const off = opts.labelOff ?? 0
+    text(ctx, opts.label, x2 + ux * 11 - uy * off, y2 + uy * 11 + ux * off + 3, { size: 10, weight: 700, color, align: 'center' })
   }
 }
 
@@ -443,6 +445,9 @@ export function plot(ctx, box, opts) {
 
   // linhas de referência (ex.: y = 0, limiar)
   for (const r of opts.rules ?? []) {
+    // linha fora da faixa do eixo não pode ser desenhada fora do gráfico
+    if (r.x !== undefined && (r.x < Math.min(x0, x1) || r.x > Math.max(x0, x1))) continue
+    if (r.y !== undefined && (r.y < Math.min(y0, y1) || r.y > Math.max(y0, y1))) continue
     ctx.save()
     ctx.strokeStyle = r.color ?? C.faint
     ctx.setLineDash(r.dash ?? [4, 4])

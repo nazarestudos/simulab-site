@@ -85,7 +85,7 @@ export default function IntegralAreaCanvas({ params, running, resetKey }) {
     for (let gx = -5; gx <= 5; gx++) {
       if (gx !== 0) text(ctx, `${gx}`, X(gx), oy + 15, { size: 9, color: C.muted, align: 'center' })
     }
-    for (let gy = 1; Y(gy) > 44; gy++) text(ctx, `${gy}`, X(0) - 6, Y(gy) + 4, { size: 9, color: C.muted, align: 'right' })
+    for (let gy = 1; Y(gy) > 74; gy++) text(ctx, `${gy}`, X(0) - 6, Y(gy) + 4, { size: 9, color: C.muted, align: 'right' })
 
     // ── Área exata, ao fundo ──────────────────────────────────────
     ctx.fillStyle = hexA(Q.potential, 0.14)
@@ -130,7 +130,9 @@ export default function IntegralAreaCanvas({ params, running, resetKey }) {
       ctx.beginPath(); ctx.moveTo(X(xl), Y(f(xl))); ctx.lineTo(X(xl), oy + 6); ctx.stroke()
       ctx.fillStyle = Q.warn
       ctx.fillRect(X(xl) - 4, oy - 4, 8, 8)
-      text(ctx, `${lab} = ${xl.toFixed(1).replace('.', ',')}`, X(xl), oy + 34, { size: 10, weight: 700, color: Q.warn, align: 'center' })
+      text(ctx, `${lab} = ${xl.toFixed(1).replace('.', ',')}`, clamp(X(xl), 32, stageW - 32),
+        // limites próximos: o b desce uma linha
+        oy + (id === 'b' && Math.abs(X(p.a ?? -2) - X(p.b ?? 3)) < 62 ? 48 : 34), { size: 10, weight: 700, color: Q.warn, align: 'center' })
       handle(ctx, X(xl), oy, 5, s.hover === id || s.drag === id, Q.warn)
     }
 

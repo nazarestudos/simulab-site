@@ -211,7 +211,7 @@ export default function BuracoNegroCanvas({ params, running, resetKey }) {
 
     text(ctx, 'cada estrela aparece DUAS vezes: lente gravitacional', 16, h - 30,
       { size: 9, color: C.dim })
-    text(ctx, 'o lado esquerdo do disco brilha mais — beaming relativístico', 16, h - 16,
+    text(ctx, 'o lado esquerdo brilha mais: beaming relativístico', 16, h - 16,
       { size: 8.5, color: C.muted })
 
     caption(ctx, 'Buraco negro de Schwarzschild', 16, 24, A)

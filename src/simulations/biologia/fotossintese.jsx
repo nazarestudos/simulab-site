@@ -22,7 +22,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   plot, glow, hexA, clamp, rng, mix,
 } from '../engine'
 
@@ -189,7 +189,7 @@ export default function FotossinteseCanvas({ params, running, resetKey }) {
     ], { title: 'Modelo de Farquhar', anchor: 'right', accent: A, minWidth: 210 })
 
     if (r.A <= 0) {
-      caption(ctx, 'abaixo do ponto de compensação — a planta consome O₂', 20, h - 34, Q.danger)
+      footnote(ctx, 'Abaixo do ponto de compensação — a planta consome O₂', 20, h - 36, stageW - 32, { size: 9.5, color: Q.danger })
     }
 
     if (compact) return

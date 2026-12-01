@@ -222,9 +222,12 @@ export default function ExoplanetaCanvas({ params, running, resetKey }) {
 
     const gy = stageH + 40
     const gh = h - gy - 46
-    caption(ctx, 'Curva de luz · brilho da estrela', 70, gy - 12, A, w * 0.4)
     const best = DIPS.find(o => peak <= o.d) ?? DIPS[DIPS.length - 1]
-    if (best !== dip && (peak > dip.d || peak < dip.d * 0.06)) {
+    const misfit = best !== dip && (peak > dip.d || peak < dip.d * 0.06)
+    // no celular não cabem os dois: o aviso toma o lugar do título
+    caption(ctx, compact && misfit ? `Use a escala de ${best.label}` : 'Curva de luz · brilho da estrela',
+      70, gy - 12, compact && misfit ? Q.warn : A, compact ? w - 82 : w * 0.4)
+    if (misfit && !compact) {
       text(ctx, peak > dip.d ? `queda maior que o gráfico: use a escala de ${best.label}` : `queda pequena demais: use a escala de ${best.label}`,
         w - 30, gy - 12, { size: 10, weight: 700, color: Q.warn, align: 'right' })
     }

@@ -164,10 +164,11 @@ export default function PhEscalaCanvas({ params, running, resetKey }) {
     // Quantas vezes mais ácido/básico que a água pura?
     const factor = 10 ** Math.abs(7 - pH)
     if (Math.abs(pH - 7) > 0.05) {
-      text(ctx,
-        `${factor.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}× mais ${pH < 7 ? 'ácido' : 'básico'}`,
-        px, by + 78, { size: 10, weight: 700, color: Q.warn })
-      text(ctx, 'que a água pura', px, by + 92, { size: 9, color: C.muted })
+      const times = `${factor.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}×`
+      const more = `mais ${pH < 7 ? 'ácido' : 'básico'}`
+      text(ctx, compact ? times : `${times} ${more}`, px, by + 78, { size: 10, weight: 700, color: Q.warn })
+      if (compact) text(ctx, more, px, by + 92, { size: 10, weight: 700, color: Q.warn })
+      text(ctx, 'que a água pura', px, by + (compact ? 106 : 92), { size: 9, color: C.muted })
     } else {
       text(ctx, '[H⁺] = [OH⁻]', px, by + 78, { size: 10, weight: 700, color: Q.potential })
     }

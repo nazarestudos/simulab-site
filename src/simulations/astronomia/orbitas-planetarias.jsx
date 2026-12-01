@@ -209,7 +209,9 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
       text(ctx, `periélio ${(rp / AU).toFixed(2)} UA`, pxP, pyP - 9, { size: 8.5, color: Q.warn, align: 'center' })
       ctx.fillStyle = Q.field
       ctx.beginPath(); ctx.arc(pxA, pyA, 2.5, 0, Math.PI * 2); ctx.fill()
-      text(ctx, `afélio ${(ra / AU).toFixed(2)} UA`, pxA, pyA - 9, { size: 8.5, color: Q.field, align: 'center' })
+      // órbita pequena: um rótulo em cima e o outro mais acima
+      const tight = Math.abs(pxP - pxA) < 96 && Math.abs(pyP - pyA) < 14
+      text(ctx, `afélio ${(ra / AU).toFixed(2)} UA`, pxA, tight ? pyA - 24 : pyA - 9, { size: 8.5, color: Q.field, align: 'center' })
     }
 
     // ── Planeta ───────────────────────────────────────────────────

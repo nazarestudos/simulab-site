@@ -94,7 +94,9 @@ export default function AlavancaCanvas({ params, running, resetKey }) {
       ctx.strokeStyle = '#000'
       ctx.lineWidth = 1.5
       ctx.beginPath(); ctx.moveTo(mx + uy * 3, my - ux * 3); ctx.lineTo(mx - uy * 3, my + ux * 3); ctx.stroke()
-      text(ctx, `${Math.abs(d)}`, mx + uy * 15, my - ux * 15 + 4, { size: 9, color: C.muted, align: 'center' })
+      // número escondido atrás de um bloco não é desenhado
+      const hidden = [[-de, me], [dd, md]].some(([x, m]) => Math.abs(P(x)[0] - mx) < massSide(m, 24, 52) / 2 + 8)
+      if (!hidden) text(ctx, `${Math.abs(d)}`, mx + uy * 15, my - ux * 15 + 4, { size: 9, color: C.muted, align: 'center' })
     }
     ctx.fillStyle = C.ink
     ctx.beginPath(); ctx.arc(cx, pivotY, 4, 0, Math.PI * 2); ctx.fill()

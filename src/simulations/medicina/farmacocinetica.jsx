@@ -24,7 +24,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   plot, legend, hexA, clamp, mix,
 } from '../engine'
 
@@ -166,7 +166,10 @@ export default function FarmacocineticaCanvas({ params, running, resetKey }) {
     ], { title: 'C(t) — função de Bateman', anchor: 'right', accent: A, minWidth: 208 })
 
     // Alerta de cinética flip-flop
-    if (flipFlop) {
+    if (flipFlop && compact) {
+      footnote(ctx, 'flip-flop (ka < ke): a absorção limita a queda',
+        gx, h - 14, w - gx - 12, { size: 9, weight: 700, color: Q.warn })
+    } else if (flipFlop) {
       text(ctx, 'ka < ke — cinética flip-flop: a ABSORÇÃO limita a queda',
         gx, h - 14, { size: 9, weight: 700, color: Q.warn })
       text(ctx, '(é assim que funciona uma cápsula de liberação prolongada)',
