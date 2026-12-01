@@ -51,6 +51,8 @@ const DEG = Math.PI / 180
 // aqui daria S = 2,39: ainda violaria Bell, mas ficaria longe do máximo
 // quântico, e a simulação estaria mentindo sobre atingir 2√2.
 const ANG = { a: 0, a2: 90, b: 45, b2: 135 }
+/** Distância fonte–detector, como fração da largura do palco. */
+const reach = p => 0.16 + 0.22 * ((p.distance ?? 50) / 100)
 const PAIRS = [['a', 'b'], ['a', 'b2'], ['a2', 'b'], ['a2', 'b2']]
 
 export default function EmaranhamentoCanvas({ params, running, resetKey }) {
@@ -67,7 +69,8 @@ export default function EmaranhamentoCanvas({ params, running, resetKey }) {
 
   const step = useCallback((s, dt, p) => {
     s.t += dt
-    s.flight = (s.flight + dt * 0.75) % 1
+    // velocidade fixa na tela: detectores mais longe, voo mais demorado
+    s.flight = (s.flight + (dt * 0.27) / reach(p)) % 1
 
     // Cada ciclo do "voo" = um par medido
     const rate = 40
@@ -132,7 +135,7 @@ export default function EmaranhamentoCanvas({ params, running, resetKey }) {
     // ══ FONTE E OS DOIS DETECTORES ═══════════════════════════════
     const cx = stageW * 0.5
     const cy = h * 0.28
-    const spread = stageW * 0.36
+    const spread = stageW * reach(p)
 
     // fonte
     glow(ctx, cx, cy, 5, A, 1)

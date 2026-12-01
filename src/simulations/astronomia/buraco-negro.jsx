@@ -30,6 +30,8 @@ const A     = ACCENT['astronomia']
 const G     = 6.674e-11
 const C_L   = 299792458
 const M_SUN = 1.98847e30
+const M_MAX = 100        // M☉ — maior massa do controle
+const RS_MAX_KM = 2 * G * M_MAX * M_SUN / (C_L * C_L) / 1000
 
 export default function BuracoNegroCanvas({ params, running, resetKey }) {
   const setup = useCallback(() => {
@@ -75,9 +77,11 @@ export default function BuracoNegroCanvas({ params, running, resetKey }) {
     const stageW = compact ? w : w * 0.63
     const cx = stageW * 0.5, cy = h * 0.5
 
-    // Escala de tela: o raio da sombra ocupa uma fração fixa da tela,
-    // e a massa altera o quanto o disco/lente se estendem em r_s.
-    const RS = Math.min(stageW, h) * 0.085     // pixels por r_s
+    // Escala FIXA em km: o horizonte cresce com a massa (r_s ∝ M). Com a
+    // maior massa, r_s ocupa 12,5% da menor dimensão do palco.
+    const pxPerKm = (Math.min(stageW, h) * 0.125) / RS_MAX_KM
+    const RS = (rs / 1000) * pxPerKm           // pixels por r_s
+    const grain = clamp(RS / 35, 0.12, 1.8)    // o "gás" acompanha o tamanho do disco
     const shadow = 2.598 * RS                  // sombra aparente
     const thetaE = shadow * 1.02               // raio de Einstein, em px
 
@@ -157,7 +161,7 @@ export default function BuracoNegroCanvas({ params, running, resetKey }) {
         const alpha = clamp(0.30 * acc * d.s * beam * (0.4 + 0.6 * tNorm), 0, 1)
         ctx.fillStyle = hexA(col, alpha)
         ctx.beginPath()
-        ctx.arc(X, Y, 2.4 + tNorm * 2.2, 0, Math.PI * 2)
+        ctx.arc(X, Y, (2.4 + tNorm * 2.2) * grain, 0, Math.PI * 2)
         ctx.fill()
       }
       ctx.restore()
@@ -211,6 +215,10 @@ export default function BuracoNegroCanvas({ params, running, resetKey }) {
       { size: 8.5, color: C.muted })
 
     caption(ctx, 'Buraco negro de Schwarzschild', 16, 24, A)
+    // barra de escala: o comprimento na tela não muda com a massa
+    ctx.fillStyle = C.ink
+    ctx.fillRect(16, 38, 200 * pxPerKm, 2)
+    text(ctx, '200 km', 16 + 200 * pxPerKm + 8, 43, { size: 10, color: C.dim })
   }, [])
 
   return (

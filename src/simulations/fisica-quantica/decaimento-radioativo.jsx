@@ -161,9 +161,9 @@ export default function DecaimentoCanvas({ params, running, resetKey }) {
       // passa exatamente pelos cruzamentos da grade
       yDomain: logScale ? [yTop - HALVES_SHOWN, yTop] : [0, yTop * 1.04],
       xTicks: HALVES_SHOWN, yTicks: logScale ? HALVES_SHOWN : 4,
-      fmtX: q => q.toFixed(0),
+      fmtX: q => (q < 1e-9 ? '0' : fmt(q * iso.half)),
       fmtY: q => (logScale ? Math.pow(2, q).toFixed(0) : q.toFixed(0)),
-      xLabel: 'tempo (em meias-vidas)', yLabel: 'núcleos intactos',
+      xLabel: `tempo (${iso.unit})`, yLabel: 'núcleos intactos',
       rules: logScale ? [] : [
         { y: s.n0 / 2, color: C.faint, label: 'metade' },
         { y: s.n0 / 4, color: C.faint, label: 'um quarto' },

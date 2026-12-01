@@ -169,11 +169,12 @@ export const ARTIGOS = [
     "simulation": {
       "component": "lancamento-projetil",
       "subtitle": "Lançamento de Projétil",
-      "about": "Dois movimentos independentes somados: na horizontal a velocidade não muda (nada empurra de lado) e na vertical a gravidade puxa o tempo todo. As marcas brancas mostram a posição a cada 0,25 s — repare nos tracinhos âmbar no chão, igualmente espaçados, enquanto na altura as marcas se apertam perto do topo. Arraste a ponta do canhão para mudar ângulo e velocidade; os tiros anteriores ficam desenhados para comparar (teste 30° e 60°: caem no mesmo lugar). Ligue a resistência do ar e o projétil vira uma bola de futebol: a curva deixa de ser simétrica, o alcance encolhe e o melhor ângulo fica abaixo de 45°.",
+      "about": "Dois movimentos independentes somados: na horizontal a velocidade não muda (nada empurra de lado) e na vertical a gravidade puxa o tempo todo. As marcas brancas mostram a posição em intervalos de tempo iguais — repare nos tracinhos âmbar no chão, igualmente espaçados, enquanto na altura as marcas se apertam perto do topo. Arraste a ponta do canhão para mudar ângulo e velocidade; os tiros anteriores ficam desenhados para comparar (teste 30° e 60°: caem no mesmo lugar). Ligue a resistência do ar e o projétil vira uma bola de futebol: a curva deixa de ser simétrica, o alcance encolhe e o melhor ângulo fica abaixo de 45°. A escala é fixa, então os mundos podem ser comparados: use as situações prontas e veja o mesmo tiro ir cerca de seis vezes mais longe na Lua, e também demorar mais para cair, porque o voo é em tempo real. Se o tiro sair da tela, troque a janela.",
       "icon": "zap",
       "iconColor": "#8a97a6",
-      "presets": [{"label": "Terra", "values": {"gravidade": 9.8}}, {"label": "Lua", "values": {"gravidade": 1.6}}, {"label": "Marte", "values": {"gravidade": 3.7}}, {"label": "Júpiter", "values": {"gravidade": 24.8}}],
+      "presets": [{"label":"Terra","values":{"gravidade":9.8,"janela":1}},{"label":"Lua","values":{"gravidade":1.6,"janela":1}},{"label":"Marte","values":{"gravidade":3.7,"janela":1}},{"label":"Júpiter","values":{"gravidade":24.8,"janela":1}}],
       "controls": [
+        {"id":"janela","type":"select","label":"Janela na tela","default":0,"options":[{"value":0,"label":"80 m"},{"value":1,"label":"400 m"},{"value":2,"label":"1,6 km"}]},
         {"id": "ar", "type": "toggle", "label": "Resistência do ar (bola de futebol)", "on": 1, "off": 0, "default": 0},
         {
           "id": "v0",

@@ -26,7 +26,16 @@ const A   = ACCENT['astronomia']
 const MU  = 1.32712440018e20   // GM☉, m³/s²
 const AU  = 1.495978707e11     // m
 const DAY = 86400              // s
-const SPEEDUP = 6 * DAY        // segundos simulados por segundo real
+
+// Campo de visão (raio, em UA) e dias simulados por segundo. Os dois são
+// FIXOS em cada opção: se a escala acompanhasse a órbita, uma órbita de
+// 5 UA pareceria igual a uma de 1 UA. O ritmo cresce com a³ᐟ² (3ª lei).
+const VIEWS = [
+  { au: 1.6, rate: 6,   label: '1,6 UA' },
+  { au: 6,   rate: 45,  label: '6 UA' },
+  { au: 25,  rate: 360, label: '25 UA' },
+]
+const viewOf = p => VIEWS[p.janela ?? 0] ?? VIEWS[0]
 
 export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) {
   const init = (p) => {
@@ -38,6 +47,7 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
       vx: 0, vy: v0,
       d0: p.distance ?? 1.0,
       v0: p.velocity ?? 29.8,
+      janela: p.janela ?? 0,
       trail: [],
       t: 0,
       sectors: [],     // setores varridos (2ª lei)
@@ -63,7 +73,11 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
   }
 
   const step = useCallback((s, dt, p) => {
-    if ((p.distance ?? 1) !== s.d0 || (p.velocity ?? 29.8) !== s.v0) {
+    const vw = viewOf(p)
+    // escapou e saiu da tela: lança de novo
+    const gone = Math.hypot(s.x, s.y) > Math.max(vw.au * 2.4, s.d0 * 1.5) * AU &&
+      (s.vx * s.vx + s.vy * s.vy) / 2 > MU / Math.hypot(s.x, s.y)
+    if (gone || (p.distance ?? 1) !== s.d0 || (p.velocity ?? 29.8) !== s.v0 || (p.janela ?? 0) !== s.janela) {
       const stars = s.stars
       Object.assign(s, init(p))
       s.stars = stars
@@ -71,16 +85,17 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
     }
 
     // Velocity Verlet — simplético, conserva energia no longo prazo.
-    const h = dt * SPEEDUP
-    const sub = 8
+    const h = dt * vw.rate * DAY
+    const sub = Math.ceil((8 * vw.rate) / 6)      // o passo em tempo simulado não muda
     const hs = h / sub
+    let [ax, ay] = accel(s.x, s.y)
     for (let i = 0; i < sub; i++) {
-      let [ax, ay] = accel(s.x, s.y)
       s.x += s.vx * hs + 0.5 * ax * hs * hs
       s.y += s.vy * hs + 0.5 * ay * hs * hs
       const [ax2, ay2] = accel(s.x, s.y)
       s.vx += 0.5 * (ax + ax2) * hs
       s.vy += 0.5 * (ay + ay2) * hs
+      ax = ax2; ay = ay2
       s.t += hs
     }
 
@@ -90,7 +105,7 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
     // 2ª lei: acumula setores de tempo igual. Áreas iguais em tempos iguais.
     s.sectorAcc.push([s.x, s.y])
     s.sectorT += h
-    if (s.sectorT > 12 * DAY) {
+    if (s.sectorT > 2 * vw.rate * DAY) {
       s.sectors.push(s.sectorAcc)
       if (s.sectors.length > 14) s.sectors.shift()
       s.sectorAcc = [[s.x, s.y]]
@@ -121,9 +136,10 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
     const stageW = compact ? w : w * 0.62
     const cx = stageW * 0.5, cy = h * 0.5
 
-    // Escala: mantém a órbita inteira na tela
-    const rMax = bound ? a * (1 + ecc) : r * 1.5
-    const ppm = Math.min(stageW, h) * 0.40 / Math.max(rMax, 0.35 * AU)
+    // Escala fixa: depende só do campo de visão escolhido
+    const vw = viewOf(p)
+    const ppm = Math.min(stageW, h) * 0.46 / (vw.au * AU)
+    const reach = bound ? (a * (1 + ecc)) / AU : Infinity     // afélio, em UA
 
     // ── Estrelas (PRNG fixo — não cintilam a cada frame) ──────────
     for (const st of s.stars) {
@@ -132,6 +148,9 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
       ctx.arc(st.x * stageW, st.y * h, st.r, 0, Math.PI * 2)
       ctx.fill()
     }
+
+    ctx.save()
+    ctx.beginPath(); ctx.rect(0, 0, stageW, h); ctx.clip()
 
     // ── Setores da 2ª lei ─────────────────────────────────────────
     for (let i = 0; i < s.sectors.length; i++) {
@@ -196,7 +215,7 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
     // ── Planeta ───────────────────────────────────────────────────
     const px = cx + s.x * ppm, py = cy + s.y * ppm
     // Raio só visual: a massa do planeta NÃO entra na dinâmica (m ≪ M☉).
-    const pr = clamp(3 + Math.cbrt(p.mass ?? 1) * 2.0, 3, 10)
+    const pr = clamp(3 + Math.cbrt(p.mass ?? 1) * 1.4, 3, 13)
 
     // Linha radial (raio-vetor da 2ª lei)
     ctx.strokeStyle = hexA(C.ink, 0.14)
@@ -208,6 +227,8 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
     glow(ctx, px, py, pr, A, 0.8)
     arrow(ctx, px, py, px + (s.vx / 1000) * 2.6, py + (s.vy / 1000) * 2.6,
       { color: Q.velocity, width: 1.8, label: 'v' })
+
+    ctx.restore()
 
     // ── Leituras ──────────────────────────────────────────────────
     const type = !bound
@@ -231,6 +252,19 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
     text(ctx, `decorrido: ${(s.t / DAY / 365.25).toFixed(2)} anos`, 16, 24,
       { size: 9, color: C.muted })
 
+    const roomy = VIEWS.find(o => reach <= o.au * 1.02)
+    if (s.d0 > vw.au) {
+      const o = VIEWS.find(c => c.au >= s.d0)
+      caption(ctx, `O planeta parte de fora da tela: use o campo de ${o.label}`, 16, 42, Q.warn, stageW - 28)
+    } else if (bound && reach > vw.au * 1.02) {
+      caption(ctx, roomy ? `A órbita sai da tela: use o campo de ${roomy.label}` : 'A órbita é maior que o maior campo de visão',
+        16, 42, Q.warn, stageW - 28)
+    } else if (bound && reach < vw.au * 0.22 && roomy !== vw) {
+      caption(ctx, `Órbita pequena: o campo de ${roomy.label} mostra de perto`, 16, 42, Q.warn, stageW - 28)
+    } else if (!bound) {
+      caption(ctx, 'Rápido demais para o Sol segurar: o planeta escapa', 16, 42, Q.danger, stageW - 28)
+    }
+
     if (compact) return
 
     // ── Vis-viva: v(r) ────────────────────────────────────────────
@@ -247,9 +281,8 @@ export default function OrbitasPlanetariasCanvas({ params, running, resetKey }) 
       const v2 = MU * (2 / rr - (bound ? 1 / a : 0))
       if (v2 > 0) curve.push([rr / AU, Math.sqrt(v2) / 1000])
     }
-    const vTop = Math.max(...curve.map(c => c[1])) * 1.15
     plot(ctx, { x: gx, y: 36, w: gw, h: h * 0.33 }, {
-      xDomain: [rMin / AU, rTop / AU], yDomain: [0, vTop],
+      xDomain: [0, vw.au], yDomain: [0, 60],
       xTicks: 3, yTicks: 3,
       fmtX: q => q.toFixed(1), fmtY: q => q.toFixed(0),
       xLabel: 'r (UA)', yLabel: 'v (km/s)',

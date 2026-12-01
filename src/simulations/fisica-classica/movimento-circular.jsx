@@ -211,7 +211,7 @@ export default function MovimentoCircularCanvas({ params, running, resetKey }) {
     // ── Sombras no tempo: dois MHS ────────────────────────────────
     const gx = stageW + 46
     const gw = w - gx - 22
-    const win = clamp(2.5 * T, 3, HIST_S)
+    const win = 8      // s, fixo: girar mais rápido põe mais ondas no gráfico
     const t1 = Math.max(win, s.t)
     caption(ctx, 'As duas sombras do giro', gx, 26, A)
     plot(ctx, { x: gx, y: 38, w: gw, h: h * 0.30 }, {

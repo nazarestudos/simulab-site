@@ -90,8 +90,9 @@ export default function TermodinamicaCanvas({ params, running, resetKey }) {
       const x = i / 200
       curve.push([x, energyAt(x)])
     }
-    const eMin = Math.min(0, dH) - 25
-    const eMax = EA + Math.max(0, dH) + 25
+    // eixo fixo (cabe qualquer combinação): a barreira e o desnível mudam
+    // de tamanho na tela, em vez de o eixo se ajustar a eles
+    const eMin = -120, eMax = 200
 
     caption(ctx, 'Coordenada de reação', gx, gy - 12, A)
 

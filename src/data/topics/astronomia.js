@@ -132,11 +132,12 @@ export const ARTIGOS = [
     "simulation": {
       "component": "orbitas-planetarias",
       "subtitle": "Simulador de Órbitas Planetárias",
-      "about": "Integração em unidades SI reais (μ☉ = 1,327 × 10²⁰ m³/s²) com Velocity Verlet, um integrador simplético que conserva energia — a elipse fecha ano após ano em vez de espiralar para dentro. O tipo de órbita (elipse, parábola ou hipérbole) sai da energia orbital específica, não de um limiar chutado. A elipse analítica é sobreposta em tracejado e cai exatamente sobre a trajetória numérica. Comece no periélio a 1 UA com 29,8 km/s (órbita quase circular da Terra); reduza a velocidade para alongar a elipse ou passe de ~42 km/s para escapar.",
+      "about": "Integração em unidades SI reais (μ☉ = 1,327 × 10²⁰ m³/s²) com Velocity Verlet, um integrador simplético que conserva energia — a elipse fecha ano após ano em vez de espiralar para dentro. O tipo de órbita (elipse, parábola ou hipérbole) sai da energia orbital específica, não de um limiar chutado. A elipse analítica é sobreposta em tracejado e cai exatamente sobre a trajetória numérica. Comece no periélio a 1 UA com 29,8 km/s (órbita quase circular da Terra); reduza a velocidade para alongar a elipse ou passe de ~42 km/s para escapar. A escala é fixa em cada campo de visão: afaste o planeta e a órbita cresce na tela. Nos campos maiores, o tempo também corre mais rápido.",
       "icon": "orbit",
       "iconColor": "#f97316",
-      "presets": [{"label": "Órbita da Terra", "values": {"distance": 1, "velocity": 29.8}}, {"label": "Elipse alongada", "values": {"distance": 1, "velocity": 20}}, {"label": "No limite", "values": {"distance": 1, "velocity": 41}}, {"label": "Escapa do Sol", "values": {"distance": 1, "velocity": 45}}],
+      "presets": [{"label":"Órbita da Terra","values":{"distance":1,"velocity":29.8,"janela":0}},{"label":"Elipse alongada","values":{"distance":1,"velocity":20,"janela":0}},{"label":"Órbita de Júpiter","values":{"distance":5,"velocity":13.3,"janela":1}},{"label":"No limite","values":{"distance":1,"velocity":41,"janela":2}},{"label":"Escapa do Sol","values":{"distance":1,"velocity":45,"janela":1}}],
       "controls": [
+        {"id":"janela","type":"select","label":"Campo de visão (raio)","default":0,"options":[{"value":0,"label":"1,6 UA"},{"value":1,"label":"6 UA"},{"value":2,"label":"25 UA"}]},
         {
           "id": "distance",
           "label": "Distância do Sol",
@@ -236,7 +237,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "satelites-artificiais",
       "subtitle": "Simulador de Satélites em Órbita",
-      "about": "Usa a constante gravitacional real GM⊕ = 3,986 × 10¹⁴ m³/s². O arrasto usa um modelo de atmosfera exponencial de verdade (ρ decai com a altura de escala de ~60 km), e revela o paradoxo do satélite: o arrasto TIRA energia e mesmo assim o satélite ACELERA — porque perder energia encolhe a órbita, e órbitas baixas são mais rápidas (v ∝ 1/√r). Os gráficos mostram altitude caindo e velocidade subindo ao mesmo tempo. O tipo de órbita (LEO/MEO/GEO) é identificado pela altitude, e abaixo da linha de Kármán (100 km) o satélite reentra.",
+      "about": "Usa a constante gravitacional real GM⊕ = 3,986 × 10¹⁴ m³/s². O arrasto usa um modelo de atmosfera exponencial de verdade (ρ decai com a altura de escala de ~60 km), e revela o paradoxo do satélite: o arrasto TIRA energia e mesmo assim o satélite ACELERA — porque perder energia encolhe a órbita, e órbitas baixas são mais rápidas (v ∝ 1/√r). Os gráficos mostram altitude caindo e velocidade subindo ao mesmo tempo. O tipo de órbita (LEO/MEO/GEO) é identificado pela altitude, e abaixo da linha de Kármán (100 km) o satélite reentra. Na vida real, essa queda leva meses ou anos. Aqui ela é acelerada 20 mil vezes em relação à órbita, e os gráficos contam o tempo de queda nessa proporção. Com o arrasto em 100%, dá para ver o satélite cair de 400 km até a reentrada.",
       "icon": "orbit",
       "iconColor": "#ec4899",
       "presets": [{"label": "Estação Espacial (400 km)", "values": {"altitude": 400}}, {"label": "GPS (20 200 km)", "values": {"altitude": 20200}}, {"label": "Geoestacionário (35 786 km)", "values": {"altitude": 35786}}],
@@ -282,17 +283,18 @@ export const ARTIGOS = [
     "simulation": {
       "component": "buraco-negro",
       "subtitle": "Buraco Negro de Schwarzschild",
-      "about": "A lente gravitacional é real, não um filtro: cada estrela do fundo é resolvida pela equação da lente pontual e aparece DUAS vezes — a imagem direta e a invertida do outro lado — que se fundem no anel de Einstein quando a estrela passa exatamente atrás. A sombra tem o raio correto (√27/2 · r_s ≈ 2,6 r_s), o disco de acreção segue a temperatura de Shakura–Sunyaev (T ∝ r^−3/4, interior azul) e tem beaming relativístico: o lado que se aproxima brilha muito mais. Aumente a massa para ver o horizonte crescer.",
+      "about": "A lente gravitacional é real, não um filtro: cada estrela do fundo é resolvida pela equação da lente pontual e aparece DUAS vezes — a imagem direta e a invertida do outro lado — que se fundem no anel de Einstein quando a estrela passa exatamente atrás. A sombra tem o raio correto (√27/2 · r_s ≈ 2,6 r_s), o disco de acreção segue a temperatura de Shakura–Sunyaev (T ∝ r^−3/4, interior azul) e tem beaming relativístico: o lado que se aproxima brilha muito mais. A escala em km é fixa (veja a barra de 200 km): aumente a massa e o horizonte, a sombra e o disco crescem na mesma proporção.",
       "icon": "circle",
       "iconColor": "#a6897a",
+      "presets": [{"label":"Estelar leve (10 M☉)","values":{"mass":10}},{"label":"Médio (50 M☉)","values":{"mass":50}},{"label":"Gigante estelar (100 M☉)","values":{"mass":100}}],
       "controls": [
         {
           "id": "mass",
           "label": "Massa do Buraco Negro",
           "unit": "M☉",
-          "min": 1,
+          "min": 5,
           "max": 100,
-          "default": 20,
+          "default": 50,
           "step": 1
         },
         {
@@ -327,11 +329,12 @@ export const ARTIGOS = [
     "simulation": {
       "component": "exoplaneta",
       "subtitle": "Detecção de Exoplanetas por Trânsito",
-      "about": "A estrela é desenhada com escurecimento de borda real (lei quadrática), então a curva de luz tem o fundo arredondado em 'U' das medições reais, não um degrau de brinquedo. A massa e o raio da estrela saem da relação de sequência principal a partir da temperatura, a profundidade do trânsito é (Rp/R★)² (em ppm, como o Kepler media), e a zona habitável e a temperatura de equilíbrio do planeta são calculadas ao vivo. A Terra produziria só ~84 ppm — no limite do que os instrumentos detectam.",
+      "about": "As escalas de tamanho e de tempo são fixas: estrelas mais quentes aparecem maiores, e um planeta mais próximo passa mais rápido, então o trânsito dura menos. A escala da queda de brilho você escolhe, porque um Júpiter bloqueia cerca de cem vezes mais luz que uma Terra. A estrela é desenhada com escurecimento de borda real (lei quadrática), então a curva de luz tem o fundo arredondado em 'U' das medições reais, não um degrau de brinquedo. A massa e o raio da estrela saem da relação de sequência principal a partir da temperatura, a profundidade do trânsito é (Rp/R★)² (em ppm, como o Kepler media), e a zona habitável e a temperatura de equilíbrio do planeta são calculadas ao vivo. A Terra produziria só ~84 ppm — no limite do que os instrumentos detectam.",
       "icon": "circle",
       "iconColor": "#a6897a",
-      "presets": [{"label": "Terra em volta do Sol", "values": {"starTemp": 5800, "planetRadius": 1, "orbitDist": 1}}, {"label": "Júpiter quente", "values": {"starTemp": 6000, "planetRadius": 11, "orbitDist": 0.1}}, {"label": "Anã vermelha", "values": {"starTemp": 3200, "planetRadius": 1.2, "orbitDist": 0.2}}],
+      "presets": [{"label":"Terra em volta do Sol","values":{"starTemp":5800,"planetRadius":1,"orbitDist":1,"escala":0}},{"label":"Júpiter quente","values":{"starTemp":6000,"planetRadius":11,"orbitDist":0.1,"escala":2}},{"label":"Anã vermelha","values":{"starTemp":3200,"planetRadius":1,"orbitDist":0.2,"escala":1}}],
       "controls": [
+        {"id":"escala","type":"select","label":"Escala da queda de brilho","default":0,"options":[{"value":0,"label":"300 ppm"},{"value":1,"label":"0,2%"},{"value":2,"label":"2%"},{"value":3,"label":"10%"}]},
         {
           "id": "starTemp",
           "label": "Temperatura da Estrela",

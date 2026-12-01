@@ -102,7 +102,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "emaranhamento",
       "subtitle": "Entrelaçamento Quântico e a Desigualdade de Bell",
-      "about": "Dois qubits entrelaçados são medidos em ângulos que você controla, e a simulação conta os resultados para calcular o parâmetro de Bell. A física clássica (variáveis ocultas locais, o que Einstein defendia) exige que ele fique em no máximo 2; a mecânica quântica chega a 2√2 ≈ 2,83, e os experimentos reais (Nobel de 2022) confirmam a quântica. A distância entre os detectores não muda a correlação: é a 'ação fantasmagórica à distância' que tanto incomodou Einstein — sem, contudo, permitir enviar informação mais rápido que a luz.",
+      "about": "Dois qubits entrelaçados são medidos em ângulos sorteados a cada par, e a simulação conta os resultados para calcular o parâmetro de Bell. A física clássica (variáveis ocultas locais, o que Einstein defendia) exige que ele fique em no máximo 2; a mecânica quântica chega a 2√2 ≈ 2,83, e os experimentos reais (Nobel de 2022) confirmam a quântica. Afaste os detectores: as partículas demoram mais para chegar, mas a correlação não muda: é a 'ação fantasmagórica à distância' que tanto incomodou Einstein — sem, contudo, permitir enviar informação mais rápido que a luz.",
       "icon": "atom",
       "iconColor": "#7a8fa8",
       "controls": [
@@ -576,7 +576,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "oscilador-quantico",
       "subtitle": "Oscilador harmônico quântico",
-      "about": "Arraste a marca do nível para subir ou descer a escada de energia. A curva cheia é a chance de encontrar a partícula em cada posição; a parte destacada está além do ponto de retorno clássico, onde uma massa comum nunca chegaria. Compare com a distribuição clássica tracejada e veja as duas se aproximarem nos níveis altos.",
+      "about": "Arraste a marca do nível para subir ou descer a escada de energia. A curva cheia é a chance de encontrar a partícula em cada posição; a parte destacada está além do ponto de retorno clássico, onde uma massa comum nunca chegaria. Compare com a distribuição clássica tracejada e veja as duas se aproximarem nos níveis altos. No desktop, a escada menor à direita usa eV numa escala fixa: mude o tamanho do degrau e veja os níveis se afastarem.",
       "presets": [
         {
           "label": "Estado fundamental (n = 0)",
@@ -670,7 +670,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "principio-incerteza",
       "subtitle": "Pacote de onda e a relação de Heisenberg",
-      "about": "Arraste a borda do pacote para apertá-lo ou alargá-lo e veja a distribuição de momentos fazer o contrário. O gráfico da direita mostra a troca: nenhum estado fica abaixo da curva. Ligue a evolução no tempo para ver o pacote livre se espalhar, e troque a partícula para comparar um elétron com um grão de poeira.",
+      "about": "Arraste a borda do pacote para apertá-lo ou alargá-lo e veja a distribuição de momentos fazer o contrário. O gráfico da direita mostra a troca: nenhum estado fica abaixo da curva. Ligue a evolução no tempo para ver o pacote livre se espalhar, e troque a partícula para comparar um elétron com um grão de poeira. O relógio é o mesmo para todas as partículas (13 femtossegundos): nesse tempo o elétron se espalha, enquanto o próton e a poeira praticamente não mudam.",
       "presets": [
         {
           "label": "Tamanho de um átomo (0,05 nm)",

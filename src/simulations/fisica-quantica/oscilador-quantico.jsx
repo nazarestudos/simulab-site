@@ -213,9 +213,28 @@ export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
       series: [{ points: OUTSIDE.map((v, k) => [k, v]), color: hexA(Q.negative, 0.9), width: 1.8 }],
       markers: [{ x: n, y: OUTSIDE[n], color: C.ink, r: 4 }],
     })
-    let ny = py + ph + 48
-    for (const line of ['Quanto mais alto o nível, menos', 'a onda vaza e mais ela se parece', 'com uma massa numa mola comum.']) {
-      text(ctx, line, px, ny, { size: 9, color: C.muted }); ny += 14
+
+    // ══ A escada em eV, numa escala que não muda ═════════════════
+    // O palco usa ħω como unidade, então lá o degrau tem sempre o mesmo
+    // tamanho. É aqui que se vê o efeito do controle "tamanho do degrau".
+    const E_TOP = 2                                   // eV
+    const ey = py + ph + 66, eh = h - ey - 18
+    if (eh > 40) {
+      const En = quantum * (n + 0.5)
+      const Ye = e => ey + eh - (e / E_TOP) * eh
+      caption(ctx, En > E_TOP ? `nível ${n} acima do topo: ${En.toFixed(1).replace('.', ',')} eV` : 'a escada em eV (escala fixa)',
+        px, ey - 14, En > E_TOP ? Q.warn : A, pw)
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1
+      ctx.beginPath(); ctx.moveTo(px + 0.5, ey); ctx.lineTo(px + 0.5, ey + eh); ctx.stroke()
+      for (const e of [0, 1, 2]) text(ctx, `${e} eV`, px - 6, Ye(e) + 4, { size: 9, color: C.muted, align: 'right' })
+      for (let k = 0; k <= N_MAX; k++) {
+        const e = quantum * (k + 0.5)
+        if (e > E_TOP) break
+        const y = Math.round(Ye(e)) + 0.5
+        ctx.strokeStyle = k === n ? A : hexA(C.ink, 0.4)
+        ctx.lineWidth = k === n ? 2.6 : 1
+        ctx.beginPath(); ctx.moveTo(px + 6, y); ctx.lineTo(px + pw, y); ctx.stroke()
+      }
     }
   }, [])
 

@@ -36,6 +36,16 @@ const RQ    = 0.8     // quociente respiratório
 const P50   = 26.8    // mmHg — pressão de meia-saturação
 const HILL  = 2.7     // coeficiente de Hill (cooperatividade)
 
+/**
+ * Gases no alvéolo. Com a produção de CO₂ constante, a PCO₂ é
+ * inversamente proporcional à ventilação, e a PO₂ sai da equação do gás
+ * alveolar: respirar menos acumula CO₂ e derruba o O₂.
+ */
+function alveolar(br) {
+  const co2 = 40 / br
+  return { co2, o2: FIO2 * (P_ATM - P_H2O) - co2 / RQ }
+}
+
 /** Saturação da hemoglobina (%) para uma dada PO₂ (mmHg). */
 function satAt(po2) {
   const p = Math.max(po2, 0) ** HILL
@@ -63,8 +73,7 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
     s.t += dt
     s.breath = (s.breath + dt * 0.28 * br) % 1
 
-    // PO₂ alveolar (constante, dada pela equação do gás alveolar)
-    const pAO2 = FIO2 * (P_ATM - P_H2O) - 40 / RQ
+    const pAO2 = alveolar(br).o2
 
     for (const r of s.rbcs) {
       r.u = (r.u + dt * 0.15) % 1
@@ -74,7 +83,7 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
       // capacidade de difusão da membrana.
       const grad = pAO2 - r.po2
       r.po2 += grad * dt * 1.5 * df
-      r.po2 = clamp(r.po2, 0, pAO2)
+      r.po2 = clamp(r.po2, 0, 150)
     }
   }, [])
 
@@ -85,8 +94,7 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
     const br = p.breathingRate ?? 1
     const df = p.diffusionRate ?? 1
 
-    const pAO2  = FIO2 * (P_ATM - P_H2O) - 40 / RQ   // ≈ 100 mmHg
-    const pACO2 = 40
+    const { o2: pAO2, co2: pACO2 } = alveolar(br)
 
     // Sangue arterial: a última hemácia a sair do capilar
     const exiting = s.rbcs.reduce((a, b) => (b.u > a.u ? b : a))
@@ -120,7 +128,7 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
     text(ctx, 'ALVÉOLO', ax, ay - 6, { size: 10, weight: 700, color: A, align: 'center', tracking: 1.2 })
     text(ctx, `P_AO₂ ${pAO2.toFixed(0)} mmHg`, ax, ay + 12,
       { size: 9.5, weight: 700, color: Q.potential, align: 'center' })
-    text(ctx, `P_ACO₂ ${pACO2} mmHg`, ax, ay + 26,
+    text(ctx, `P_ACO₂ ${pACO2.toFixed(0)} mmHg`, ax, ay + 26,
       { size: 9.5, color: Q.field, align: 'center' })
 
     // ── Capilar ──────────────────────────────────────────────────
@@ -185,14 +193,18 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
       { k: 'PaO₂ arterial',  v: `${paO2.toFixed(0)} mmHg`, c: hypox ? Q.danger : A },
       { k: 'SaO₂ saturação', v: `${saO2.toFixed(1)} %`, c: hypox ? Q.danger : Q.potential },
       { k: 'gradiente A-a',  v: `${aA.toFixed(0)} mmHg`, c: aA > 20 ? Q.warn : C.ink },
-      { k: 'PaCO₂',          v: `${pACO2} mmHg`, c: Q.field },
+      { k: 'PaCO₂',          v: `${pACO2.toFixed(0)} mmHg`, c: pACO2 > 50 || pACO2 < 30 ? Q.warn : Q.field },
       { k: 'P50 hemoglobina', v: `${P50} mmHg` },
       { k: 'freq. resp.',    v: `${(12 * br).toFixed(0)} irpm` },
     ], { title: 'Lei de Fick · Hill', anchor: 'right', accent: A, minWidth: 208 })
 
     const st = hypox
       ? { t: 'HIPOXEMIA — saturação abaixo de 90 %', c: Q.danger }
-      : { t: 'troca gasosa normal', c: Q.potential }
+      : pACO2 < 30
+        ? { t: 'hiperventilação: o CO₂ cai, mas a saturação quase não sobe', c: Q.warn }
+        : pACO2 > 50
+          ? { t: 'hipoventilação: o CO₂ se acumula', c: Q.warn }
+          : { t: 'troca gasosa normal', c: Q.potential }
     caption(ctx, st.t, 20, 24, st.c)
 
     if (df < 0.5) {
@@ -212,12 +224,12 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
 
     const curve = []
     for (let i = 0; i <= 120; i++) {
-      const po2 = (i / 120) * 110
+      const po2 = (i / 120) * 140
       curve.push([po2, satAt(po2)])
     }
 
     plot(ctx, { x: gx, y: gy, w: gw, h: gh }, {
-      xDomain: [0, 110], yDomain: [0, 100],
+      xDomain: [0, 140], yDomain: [0, 100],
       xTicks: 4, yTicks: 4,
       fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(0),
       xLabel: 'PO₂ (mmHg)', yLabel: 'saturação (%)',
@@ -233,9 +245,9 @@ export default function TrocaGasosaCanvas({ params, running, resetKey }) {
     })
 
     // Anotações nos dois pontos que importam
-    text(ctx, 'venoso', gx + (40 / 110) * gw + 6, gy + gh - (satAt(40) / 100) * gh - 8,
+    text(ctx, 'venoso', gx + (40 / 140) * gw + 6, gy + gh - (satAt(40) / 100) * gh - 8,
       { size: 8.5, color: '#8f6b7a' })
-    text(ctx, 'arterial', gx + (paO2 / 110) * gw - 6, gy + gh - (saO2 / 100) * gh - 8,
+    text(ctx, 'arterial', gx + (paO2 / 140) * gw - 6, gy + gh - (saO2 / 100) * gh - 8,
       { size: 8.5, weight: 700, color: '#c0392b', align: 'right' })
 
     text(ctx, 'o platô é a margem de segurança;', gx, h - 30, { size: 8.5, color: C.muted })

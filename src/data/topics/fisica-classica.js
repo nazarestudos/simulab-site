@@ -184,10 +184,10 @@ export const ARTIGOS = [
     "simulation": {
       "component": "ondas-som",
       "subtitle": "Simulador de Ondas Sonoras",
-      "about": "As moléculas do ar são mostradas comprimindo e rarefazendo — som é onda LONGITUDINAL, s(x,t) = s₀·sin(kx − ωt). A velocidade do som depende da temperatura, v = 331,3·√(1 + T/273,15), então o slider de temperatura altera λ = v/f ao vivo (é por isso que sopros desafinam no frio). O osciloscópio mostra a pressão num ponto fixo, o dB vira pascais reais (p = p₀·10^(dB/20)) e a frequência é convertida na nota musical mais próxima.",
+      "about": "O alto-falante empurra o ar e as moléculas vão e voltam na direção em que o som anda: som é onda longitudinal. Siga a molécula branca: ela oscila no lugar, quem viaja é a compressão. As escalas são fixas, então mudar a frequência muda o que você vê: ao dobrá-la, cabem o dobro de ondas na faixa de ar e no osciloscópio, e as moléculas oscilam duas vezes mais rápido. A velocidade das cristas não muda, porque só depende do ar. Do grave ao agudo, a onda vai de 17 m a 1,7 cm; quando ela ficar larga ou apertada demais, troque a janela (a câmera lenta muda junto). Esquente o ar: o som anda mais rápido e a onda estica na faixa, mas o período no osciloscópio continua igual.",
       "icon": "waves",
       "iconColor": "#06b6d4",
-      "presets": [{"label": "Lá grave (110 Hz)", "values": {"frequency": 110}}, {"label": "Lá (440 Hz)", "values": {"frequency": 440}}, {"label": "Lá agudo (1760 Hz)", "values": {"frequency": 1760}}],
+      "presets": [{"label":"Grave de caixa (50 Hz)","values":{"frequency":50,"janela":0}},{"label":"Lá grave (110 Hz)","values":{"frequency":110,"janela":1}},{"label":"Lá (440 Hz)","values":{"frequency":440,"janela":1}},{"label":"Lá agudo (1760 Hz)","values":{"frequency":1760,"janela":1}},{"label":"Agudo extremo (15 kHz)","values":{"frequency":15000,"janela":2}}],
       "controls": [
         {
           "id": "frequency",
@@ -196,8 +196,10 @@ export const ARTIGOS = [
           "min": 20,
           "max": 20000,
           "default": 440,
-          "step": 10
+          "step": 1,
+          "scale": "log"
         },
+        {"id":"janela","type":"select","label":"Janela de ar na tela","default":1,"options":[{"value":0,"label":"10 m"},{"value":1,"label":"2 m"},{"value":2,"label":"20 cm"}]},
         {
           "id": "amplitude",
           "label": "Amplitude",

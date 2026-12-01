@@ -38,7 +38,9 @@ const HBAR = 1.054571817e-34      // J·s
 const HBARC = 197.3269804         // eV·nm
 const X_MAX = 4                   // nm
 const K_MAX = 12                  // nm⁻¹
-const TAU_MAX = 3                 // quantos tₛ a animação percorre
+// O relógio é o MESMO para qualquer partícula e largura. Se ele corresse
+// em unidades de tₛ, elétron e grão de poeira se espalhariam igual na tela.
+const T_TOTAL = 13e-15            // s — 13 fs ≈ 3 tₛ de um elétron com Δx = 0,5 nm
 const LOOP = 7                    // s por ciclo de espalhamento
 
 const PARTICLES = [
@@ -63,12 +65,12 @@ function boxes(view) {
   return { compact, stageW, top: { x: bx, y: 44, w: bw, h: hh }, bot: { x: bx, y: 44 + hh + 62, w: bw, h: hh } }
 }
 
-/** Fator de alargamento √(1+τ²) no instante da animação. */
-const spread = (s, evolve) => {
-  if (!evolve) return { tau: 0, f: 1 }
+/** Tempo decorrido e fator de alargamento √(1 + (t/tₛ)²). */
+const spread = (s, evolve, ts) => {
+  if (!evolve) return { time: 0, f: 1 }
   const u = (s.t % LOOP) / LOOP
-  const tau = Math.min(1, u / 0.8) * TAU_MAX           // sobe e fica um instante no fim
-  return { tau, f: Math.sqrt(1 + tau * tau) }
+  const time = Math.min(1, u / 0.8) * T_TOTAL          // sobe e fica um instante no fim
+  return { time, f: Math.hypot(1, time / ts) }
 }
 
 export default function PrincipioIncertezaCanvas({ params, running, resetKey }) {
@@ -80,7 +82,8 @@ export default function PrincipioIncertezaCanvas({ params, running, resetKey }) 
     clear(ctx, view)
     const { compact, stageW, top, bot } = boxes(view)
     const { sigma, k0, part, evolve } = read(p)
-    const { tau, f } = spread(s, evolve)
+    const ts = (2 * part.m * (sigma * 1e-9) ** 2) / HBAR       // s
+    const { time, f } = spread(s, evolve, ts)
     const sx = sigma * f                 // largura em posição, agora
     const sk = 1 / (2 * sigma)           // largura em momento (não muda com o tempo)
 
@@ -124,7 +127,8 @@ export default function PrincipioIncertezaCanvas({ params, running, resetKey }) 
       series: [{ points: mom, color: Q.velocity, width: 2.2, fill: true }],
     })
 
-    caption(ctx, evolve ? `livre, o pacote se espalha: Δx já é ${f.toFixed(2)}× o inicial`
+    caption(ctx, evolve && f < 1.01 ? 'neste tempo, o pacote quase não se espalha'
+      : evolve ? `livre, o pacote se espalha: Δx já é ${f.toFixed(2)}× o inicial`
       : sigma < 0.2 ? 'posição bem definida → momento quase desconhecido'
       : sigma > 1.2 ? 'momento bem definido → posição espalhada'
       : 'apertar um dos dois alarga o outro', 16, h - 12, C.dim)
@@ -133,7 +137,6 @@ export default function PrincipioIncertezaCanvas({ params, running, resetKey }) 
     // ── Leituras ──────────────────────────────────────────────────
     const dpEv = (HBARC * sk)                                  // Δp·c em eV
     const dv = (HBAR * sk * 1e9) / part.m                      // m/s
-    const ts = (2 * part.m * (sigma * 1e-9) ** 2) / HBAR       // s
     readout(ctx, w - 14, 14, [
       { k: 'partícula', v: part.nome },
       { k: 'Δx  incerteza na posição', v: `${sx.toFixed(3)} nm`, c: A },
@@ -143,7 +146,7 @@ export default function PrincipioIncertezaCanvas({ params, running, resetKey }) 
       { k: 'Δv  incerteza na velocidade', v: `${sci(dv, 2)} m/s` },
       { k: 'λ  médio de de Broglie', v: k0 > 0.05 ? `${((2 * Math.PI) / k0).toFixed(2)} nm` : '—' },
       { k: 'tempo para dobrar de largura', v: `${sci(ts * Math.sqrt(3), 2)} s` },
-      { k: 'tempo decorrido', v: evolve ? `${tau.toFixed(2)} tₛ` : 'parado em t = 0' },
+      { k: 'tempo decorrido', v: evolve ? `${(time * 1e15).toFixed(1)} fs` : 'parado em t = 0' },
     ], { title: 'Δx · Δp ≥ ħ/2', anchor: 'right', accent: A, minWidth: 200 })
 
     if (compact) return

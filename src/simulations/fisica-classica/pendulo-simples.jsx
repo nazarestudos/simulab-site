@@ -278,8 +278,9 @@ export default function PenduloSimplesCanvas({ params, running, resetKey }) {
     // amplitudes grandes: é essa deformação que atrasa o período.
     const px = stageW + 34
     const pw = w - px - 26
-    const omMax = Math.max(0.6, Math.sqrt(2 * g / L * (1 - Math.cos(s.th0))) * 1.18)
-    const thMax = Math.max(0.2, s.th0 * 1.18)
+    // Os eixos não dependem da amplitude: largar de mais alto aumenta a órbita.
+    const omMax = Math.sqrt((2 * g) / L) * 1.05
+    const thMax = Math.PI / 2
 
     caption(ctx, 'Retrato de fase', px, 26, A)
     plot(ctx, { x: px, y: 36, w: pw, h: h * 0.36 }, {

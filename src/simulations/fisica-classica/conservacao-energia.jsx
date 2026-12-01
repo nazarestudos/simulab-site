@@ -266,7 +266,7 @@ export default function ConservacaoEnergiaCanvas({ params, running, resetKey }) 
     const t1 = Math.max(win, s.t)
     caption(ctx, 'A energia troca de forma', gx, 26, A)
     plot(ctx, { x: gx, y: 38, w: gw, h: h * 0.40 }, {
-      xDomain: [t1 - win, t1], yDomain: [0, Math.max(1, E0 * 1.12)],
+      xDomain: [t1 - win, t1], yDomain: [0, M * G * HMAX * 1.1],
       xTicks: 4, yTicks: 3,
       fmtX: t => `${t.toFixed(0)} s`, fmtY: e => e.toFixed(0),
       yLabel: 'energia (J)',
@@ -287,12 +287,11 @@ export default function ConservacaoEnergiaCanvas({ params, running, resetKey }) 
     const py0 = h * 0.40 + 108
     const ph  = h - py0 - 40
     if (ph > 50) {
-      const vTop = Math.sqrt(2 * G * s.h0)
       const curve = []
       for (let i = 0; i <= 40; i++) { const hh = (i / 40) * s.h0; curve.push([hh, Math.sqrt(2 * G * (s.h0 - hh))]) }
       caption(ctx, 'Velocidade em cada altura', gx, py0 - 12, A)
       plot(ctx, { x: gx, y: py0, w: gw, h: ph }, {
-        xDomain: [0, HMAX], yDomain: [0, Math.max(1, vTop * 1.15)],
+        xDomain: [0, HMAX], yDomain: [0, 11],
         xTicks: 5, yTicks: 2,
         fmtX: x => x.toFixed(0), fmtY: v => v.toFixed(0),
         xLabel: 'altura (m)', yLabel: 'v (m/s)',

@@ -220,7 +220,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "troca-gasosa",
       "subtitle": "Troca Gasosa Alveolar (Lei de Fick)",
-      "about": "A PO₂ alveolar sai da equação do gás alveolar real (≈ 100 mmHg), e cada hemácia satura seguindo a lei de Fick: a taxa de equilíbrio é proporcional ao gradiente de pressão e à capacidade de difusão da membrana. As hemácias entram venosas (PO₂ ≈ 40 mmHg, azuis) e saem arteriais (vermelhas) quando a difusão é boa. Reduza a taxa de difusão para simular uma fibrose pulmonar: as hemácias saem sem se saturar.",
+      "about": "A PO₂ alveolar sai da equação do gás alveolar real (≈ 100 mmHg em repouso), e cada hemácia satura seguindo a lei de Fick: a taxa de equilíbrio é proporcional ao gradiente de pressão e à capacidade de difusão da membrana. As hemácias entram venosas (PO₂ ≈ 40 mmHg, azuis) e saem arteriais (vermelhas) quando a difusão é boa. Reduza a taxa de difusão para simular uma fibrose pulmonar: as hemácias saem sem se saturar. Mude também a frequência respiratória: respirar menos acumula CO₂ e derruba o O₂; respirar demais elimina CO₂, mas quase não aumenta a saturação, porque a curva já está no platô. (O modelo considera constantes o volume de cada respiração e a produção de CO₂.)",
       "icon": "activity",
       "iconColor": "#a67e93",
       "controls": [
@@ -228,10 +228,10 @@ export const ARTIGOS = [
           "id": "breathingRate",
           "label": "Frequência Respiratória",
           "unit": "×",
-          "min": 0.2,
+          "min": 0.5,
           "max": 3,
           "default": 1,
-          "step": 0.2
+          "step": 0.1
         },
         {
           "id": "diffusionRate",

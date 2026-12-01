@@ -18,6 +18,7 @@ import { CategoryBadge, LevelBadge } from '../components/CategoryBadge'
 import { ArticleCardCompact } from '../components/ArticleCard'
 
 const SPEEDS = [0.25, 0.5, 1, 2]
+const LOG_STEPS = 1000   // posições de um slider logarítmico
 
 /** Casas decimais implícitas no `step` de um controle. */
 function decimalsOf(step) {
@@ -82,7 +83,20 @@ function ControlCell({ ctrl, value, onChange }) {
     )
   }
 
-  const pct = ((value - ctrl.min) / (ctrl.max - ctrl.min)) * 100
+  // scale: 'log' — cada trecho do curso multiplica o valor. É como o ouvido
+  // percebe a frequência: cada oitava ocupa o mesmo espaço no slider.
+  const log = ctrl.scale === 'log'
+  const ratio = log ? Math.log(ctrl.max / ctrl.min) : 1
+  const pos = log ? Math.round((Math.log(value / ctrl.min) / ratio) * LOG_STEPS) : value
+  const handleRange = raw => {
+    if (!log) { onChange(raw); return }
+    let next = snap(ctrl, ctrl.min * Math.exp((raw / LOG_STEPS) * ratio))
+    // No começo da escala, um toque na seta pode valer menos que um passo
+    // e o slider travaria: nesse caso, anda um passo inteiro.
+    if (next === value && raw !== pos) next = snap(ctrl, value + Math.sign(raw - pos) * ctrl.step)
+    onChange(next)
+  }
+  const pct = log ? (pos / LOG_STEPS) * 100 : ((value - ctrl.min) / (ctrl.max - ctrl.min)) * 100
   return (
     <div className={cell}>
       <div className="flex items-end justify-between gap-4 mb-4">
@@ -97,9 +111,10 @@ function ControlCell({ ctrl, value, onChange }) {
       <input
         id={`ctrl-${ctrl.id}`}
         type="range"
-        min={ctrl.min} max={ctrl.max} step={ctrl.step}
-        value={value}
-        onChange={e => onChange(parseFloat(e.target.value))}
+        min={log ? 0 : ctrl.min} max={log ? LOG_STEPS : ctrl.max} step={log ? 1 : ctrl.step}
+        value={pos}
+        aria-valuetext={`${value} ${ctrl.unit ?? ''}`.trim()}
+        onChange={e => handleRange(parseFloat(e.target.value))}
         className="sim-slider"
         style={{ '--fill': `${pct}%` }}
       />

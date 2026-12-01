@@ -218,13 +218,15 @@ export default function CircuitoEletricoCanvas({ params, running, resetKey }) {
       xTicks: 4, yTicks: 4,
       fmtX: v => v.toFixed(0), fmtY: v => v < 1 ? v.toFixed(2) : v.toFixed(1),
       xLabel: 'fem ε (V)', yLabel: 'corrente (A)',
-      series: [{
-        points: [[0, 0], [220, 220 / (R + r)]],
-        color: hexA(A, 0.85), width: 1.8,
-      }],
+      series: [
+        // a resistência varia 1000×, então o eixo se ajusta; a reta fixa de
+        // 100 Ω serve de comparação para ver a inclinação mudar
+        { points: [[0, 0], [220, 2.2]], color: C.muted, width: 1.5, dash: [4, 4] },
+        { points: [[0, 0], [220, 220 / (R + r)]], color: hexA(A, 0.85), width: 1.8 },
+      ],
       markers: [{ x: V, y: I, color: Q.kinetic, r: 4 }],
     })
-    text(ctx, `inclinação = 1/(R+r) = ${(1 / (R + r)).toFixed(4)} S`, px, h * 0.32 + 60,
+    text(ctx, `inclinação ${(1 / (R + r)).toFixed(4)} S (tracejada: 100 Ω)`, px, h * 0.32 + 60,
       { size: 9, color: C.muted })
 
     // ── Potência útil × fem: P = ε²·R/(R+r)² ──────────────────────

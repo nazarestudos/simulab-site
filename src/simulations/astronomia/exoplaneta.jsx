@@ -60,34 +60,46 @@ function limbDark(d) {
   return 1 - U1 * (1 - mu) - U2 * (1 - mu) ** 2
 }
 
+const I_MEAN = 1 - U1 / 3 - U2 / 6      // brilho médio do disco da estrela
+
 /**
  * Fluxo relativo com o planeta a uma distância projetada `sep` (em raios
- * estelares) do centro. Integra numericamente o disco da estrela com
- * escurecimento de borda, ocultando o que o planeta cobre.
+ * estelares) do centro; k = Rp/R★. Integra sobre o disco do PLANETA, que é
+ * quem tapa a luz. (Uma grade sobre a estrela não enxerga planetas menores
+ * que uma célula: a Terra, com k ≈ 0,009, não produzia queda nenhuma.)
  */
-function fluxAt(sep, k) {          // k = Rp/R★
-  const N = 44
-  let total = 0, blocked = 0
-  for (let i = 0; i < N; i++) {
-    for (let j = 0; j < N; j++) {
-      const x = -1 + (2 * (i + 0.5)) / N
-      const y = -1 + (2 * (j + 0.5)) / N
-      const d = Math.hypot(x, y)
-      if (d >= 1) continue
-      const I = limbDark(d)
-      total += I
-      if (Math.hypot(x - sep, y) < k) blocked += I
+function fluxAt(sep, k) {
+  if (Math.abs(sep) >= 1 + k) return 1
+  const NR = 8, NA = 20
+  const dr = k / NR, da = (2 * Math.PI) / NA
+  let blocked = 0
+  for (let i = 0; i < NR; i++) {
+    const r = (i + 0.5) * dr
+    for (let j = 0; j < NA; j++) {
+      const an = (j + 0.5) * da
+      blocked += limbDark(Math.hypot(sep + r * Math.cos(an), r * Math.sin(an))) * r * dr * da
     }
   }
-  return total > 0 ? 1 - blocked / total : 1
+  return 1 - blocked / (Math.PI * I_MEAN)
 }
+
+// Escalas FIXAS: não dependem da estrela, do planeta nem da órbita.
+const HOURS = 16            // h — o gráfico vai de −16 h a +16 h do meio do trânsito
+const H_PER_S = 4           // horas simuladas por segundo
+const R_STAR_MAX = 1.95     // R☉ — maior estrela do controle
+const ORBIT_MAX = 3         // UA — maior órbita do controle
+const DIPS = [
+  { d: 3e-4, label: '300 ppm' },
+  { d: 2e-3, label: '0,2%' },
+  { d: 2e-2, label: '2%' },
+  { d: 1e-1, label: '10%' },
+]
 
 export default function ExoplanetaCanvas({ params, running, resetKey }) {
   const setup = useCallback(() => {
     const rand = rng(451)
     return {
-      phase: 0.62,     // fase orbital ∈ [0,1); 0 = meio do trânsito
-      curve: [],
+      hour: -8,        // horas até (−) ou desde (+) o meio do trânsito
       stars: Array.from({ length: 90 }, () => ({
         x: rand(), y: rand(), r: rand() * 0.9 + 0.2, a: rand() * 0.35 + 0.1,
       })),
@@ -95,7 +107,8 @@ export default function ExoplanetaCanvas({ params, running, resetKey }) {
   }, [])
 
   const step = useCallback((s, dt, p) => {
-    s.phase = (s.phase + dt * 0.12) % 1
+    s.hour += dt * H_PER_S
+    if (s.hour > HOURS) s.hour = -HOURS
   }, [])
 
   const render = useCallback((ctx, s, p, view) => {
@@ -137,7 +150,7 @@ export default function ExoplanetaCanvas({ params, running, resetKey }) {
 
     // ── Estrela, com escurecimento de borda desenhado de verdade ──
     const cx = w * 0.5, cy = stageH * 0.5
-    const Rpx = Math.min(w * 0.20, stageH * 0.38)
+    const Rpx = Math.min(w * 0.20, stageH * 0.42) * (star.R / R_STAR_MAX)
 
     glow(ctx, cx, cy, Rpx * 0.2, starCol, 0.5)
     // Anéis concêntricos com a lei quadrática — o limbo escurece.
@@ -152,70 +165,86 @@ export default function ExoplanetaCanvas({ params, running, resetKey }) {
     }
 
     // ── Planeta ───────────────────────────────────────────────────
-    // Fase 0 = centro do trânsito. Mapeio a fase para a separação
-    // projetada em raios estelares.
-    const ang = s.phase * Math.PI * 2
-    const sep = aOverR * Math.sin(ang)          // separação projetada (R★)
-    const front = Math.cos(ang) > 0             // na frente da estrela?
-
+    // Posição real em função do tempo: quanto mais perto da estrela, mais
+    // rápido ele anda e mais curto é o trânsito.
+    const sepAt = hr => aOverR * Math.sin((2 * Math.PI * hr) / (Pdays * 24))
+    const sep = sepAt(s.hour)
     const pxPl = cx + sep * Rpx
     const prPl = Math.max(1.6, k * Rpx)
-
-    if (!front) {
-      // atrás — desenha antes (fica ocultado se entrar no disco)
-      if (Math.hypot(sep, 0) > 1 + k) {
-        ctx.fillStyle = '#2a2a2e'
-        ctx.beginPath(); ctx.arc(pxPl, cy, prPl, 0, Math.PI * 2); ctx.fill()
-      }
-    }
-
-    // Órbita (vista de cima, esquemática)
-    ctx.strokeStyle = hexA(C.ink, 0.10)
+    ctx.strokeStyle = hexA(C.ink, 0.16)
     ctx.setLineDash([3, 4])
     ctx.lineWidth = 1
-    ctx.beginPath()
-    ctx.ellipse(cx, cy, aOverR * Rpx, aOverR * Rpx * 0.10, 0, 0, Math.PI * 2)
-    ctx.stroke()
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke()
     ctx.setLineDash([])
-
-    if (front) {
+    if (pxPl > -prPl && pxPl < w + prPl) {
       ctx.fillStyle = '#121214'
       ctx.beginPath(); ctx.arc(pxPl, cy, prPl, 0, Math.PI * 2); ctx.fill()
-      ctx.strokeStyle = hexA('#000', 0.9)
-      ctx.lineWidth = 0.8
+      ctx.strokeStyle = Math.abs(sep) > 1 ? C.dim : '#000000'
+      ctx.lineWidth = 1
       ctx.stroke()
     }
 
-    // ── Curva de luz ──────────────────────────────────────────────
-    const flux = front ? fluxAt(sep, k) : 1
-    s.curve.push([s.phase, flux])
-    if (s.curve.length > 900) s.curve.shift()
-
-    // Curva teórica ao longo de uma órbita inteira
-    const model = []
-    for (let i = 0; i <= 260; i++) {
-      const ph = i / 260
-      const an = ph * Math.PI * 2
-      const sp = aOverR * Math.sin(an)
-      const fr = Math.cos(an) > 0
-      model.push([ph, fr ? fluxAt(sp, k) : 1])
+    // ── Órbita vista de cima, em escala fixa ──────────────────────
+    if (!compact) {
+      const mr = Math.min(66, stageH * 0.32)
+      const mxo = w - mr - 26, myo = mr + 40
+      const au = v => (Math.min(v, ORBIT_MAX) / ORBIT_MAX) * mr
+      caption(ctx, 'Órbita vista de cima', mxo - mr, 24, A, mr * 2 + 20)
+      if (hzIn < ORBIT_MAX) {
+        ctx.fillStyle = hexA(Q.potential, 0.3)
+        ctx.beginPath()
+        ctx.arc(mxo, myo, au(hzOut), 0, Math.PI * 2)
+        ctx.arc(mxo, myo, au(hzIn), 0, Math.PI * 2, true)
+        ctx.fill()
+      }
+      ctx.strokeStyle = C.faint
+      ctx.lineWidth = 1
+      ctx.beginPath(); ctx.arc(mxo, myo, mr, 0, Math.PI * 2); ctx.stroke()
+      ctx.strokeStyle = inHZ ? Q.potential : Q.warn
+      ctx.lineWidth = 1.6
+      ctx.beginPath(); ctx.arc(mxo, myo, au(aAU), 0, Math.PI * 2); ctx.stroke()
+      ctx.fillStyle = starCol
+      ctx.beginPath(); ctx.arc(mxo, myo, 2.5, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = C.ink
+      ctx.beginPath(); ctx.arc(mxo, myo + au(aAU), 3, 0, Math.PI * 2); ctx.fill()
+      text(ctx, 'borda: 3 UA', mxo, myo + mr + 16, { size: 9, color: C.muted, align: 'center' })
     }
+
+    // ── Curva de luz ──────────────────────────────────────────────
+    const dip = DIPS[p.escala ?? 0] ?? DIPS[0]
+    const peak = 1 - fluxAt(0, k)                   // queda no meio do trânsito
+    const model = []
+    for (let i = 0; i <= 320; i++) {
+      const hr = -HOURS + (i / 320) * 2 * HOURS
+      model.push([hr, fluxAt(sepAt(hr), k)])
+    }
+    const flux = fluxAt(sep, k)
 
     const gy = stageH + 40
     const gh = h - gy - 46
-    const dmin = Math.min(...model.map(m => m[1]))
-    const pad = Math.max((1 - dmin) * 0.25, 1e-5)
-
-    caption(ctx, 'Curva de luz · fluxo observado', 60, gy - 12, A)
-    plot(ctx, { x: 60, y: gy, w: w - 100, h: gh }, {
-      xDomain: [0, 1], yDomain: [dmin - pad, 1 + pad * 0.6],
-      xTicks: 4, yTicks: 3,
-      fmtX: q => q.toFixed(2),
-      fmtY: q => { const ppm = Math.round((q - 1) * 1e6); return ppm === 0 ? '0' : `${ppm} ppm` },
-      xLabel: 'fase orbital', yLabel: 'fluxo relativo',
-      rules: [{ y: 1, color: C.faint, label: 'fora do trânsito' }],
-      series: [{ points: model, color: hexA(A, 0.85), width: 1.8 }],
-      markers: [{ x: s.phase, y: flux, color: Q.warn, r: 4 }],
+    caption(ctx, 'Curva de luz · brilho da estrela', 70, gy - 12, A, w * 0.4)
+    const best = DIPS.find(o => peak <= o.d) ?? DIPS[DIPS.length - 1]
+    if (best !== dip && (peak > dip.d || peak < dip.d * 0.06)) {
+      text(ctx, peak > dip.d ? `queda maior que o gráfico: use a escala de ${best.label}` : `queda pequena demais: use a escala de ${best.label}`,
+        w - 30, gy - 12, { size: 10, weight: 700, color: Q.warn, align: 'right' })
+    }
+    plot(ctx, { x: 70, y: gy, w: w - 100, h: gh }, {
+      xDomain: [-HOURS, HOURS], yDomain: [1 - dip.d, 1 + dip.d / 4],
+      xTicks: 4, yTicks: 5,
+      fmtX: q => `${q.toFixed(0).replace('-', '−')} h`,
+      fmtY: q => {
+        const v = q - 1
+        if (Math.abs(v) < dip.d * 1e-3) return '0'
+        const n = dip.d < 5e-3 ? `${Math.round(v * 1e6)} ppm` : `${(v * 100).toFixed(1)}%`
+        return n.replace('-', '−').replace('.', ',')
+      },
+      xLabel: compact ? '' : 'tempo em relação ao meio do trânsito',
+      rules: [{ y: 1, color: C.faint }],
+      series: [
+        { points: model, color: hexA(A, 0.35), width: 1.6 },
+        { points: model.filter(m => m[0] <= s.hour), color: A, width: 2.4 },
+      ],
+      markers: [{ x: s.hour, y: flux, color: Q.warn, r: 4 }],
     })
 
     // ── Leituras ──────────────────────────────────────────────────
@@ -244,7 +273,7 @@ export default function ExoplanetaCanvas({ params, running, resetKey }) {
     ctx.fillStyle = inHZ ? Q.potential : Q.warn
     ctx.fillRect(mx - 1, by - 3, 2, 11)
     text(ctx, `${aAU.toFixed(1)} UA`, mx, by + 20, { size: 8.5, weight: 700, color: inHZ ? Q.potential : Q.warn, align: 'center' })
-    text(ctx, `${hzIn.toFixed(2)}–${hzOut.toFixed(2)} UA`, bx, by + 20, { size: 8, color: C.muted })
+    text(ctx, `${hzIn.toFixed(2)}–${hzOut.toFixed(2)} UA`, bx, by + 36, { size: 8, color: C.muted })
 
     // Detectabilidade — o Kepler media ~20 ppm no melhor caso
     const det = depth * 1e6

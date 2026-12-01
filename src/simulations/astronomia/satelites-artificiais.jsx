@@ -28,6 +28,11 @@ const BC   = 0.012            // Cᴅ·A/m — coef. balístico típico (m²/kg)
 const KARMAN = 100e3
 
 const SPEEDUP = 90            // segundos simulados por segundo real
+// A 400 km a queda real é de ~55 m por dia: no ritmo da órbita, levaria
+// horas na tela para aparecer. O arrasto é multiplicado por DECAY, e o
+// tempo de queda dos gráficos é contado na mesma proporção.
+const DECAY = 20000
+const fallDays = t => (t * DECAY) / 86400
 
 export default function SatelitesCanvas({ params, running, resetKey }) {
   const init = (p) => {
@@ -80,7 +85,7 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
       if (dragK > 0) {
         const rho = RHO0 * Math.exp(-(alt - H0) / H_SC) * dragK
         const v = Math.hypot(s.vx, s.vy)
-        const aD = 0.5 * rho * v * v * BC
+        const aD = 0.5 * rho * v * v * BC * DECAY
         ax -= aD * (s.vx / v)
         ay -= aD * (s.vy / v)
       }
@@ -175,7 +180,7 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
     const sx = cx + s.x * ppm, sy = cy + s.y * ppm
     if (!s.reentry) {
       glow(ctx, sx, sy, 3.5, A, 0.9)
-      arrow(ctx, sx, sy, sx + (s.vx / v) * 26, sy + (s.vy / v) * 26,
+      arrow(ctx, sx, sy, sx + (s.vx / 1000) * 4, sy + (s.vy / 1000) * 4,
         { color: Q.velocity, width: 1.6, label: 'v' })
       // vetor de arrasto — sempre contra a velocidade
       if ((p.drag ?? 0) > 0 && rho > 1e-14) {
@@ -200,14 +205,14 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
       { k: 'T  período',   v: T / 3600 >= 1 ? `${(T / 3600).toFixed(2)} h` : `${(T / 60).toFixed(0)} min` },
       { k: 'ρ  densidade', v: `${sci(rho, 1)} kg/m³`, c: Q.thermal },
       { k: 'arrasto',      v: `${(p.drag ?? 0).toFixed(0)} %` },
-      { k: 'decorrido',    v: `${(s.t / 86400).toFixed(2)} dias` },
+      { k: 'tempo de queda', v: `${fallDays(s.t).toFixed(0)} dias` },
     ], { title: 'v = √(μ⊕/r)', anchor: 'right', accent: A, minWidth: 200 })
 
     if (Math.abs(T - 86164) / 86164 < 0.01 && !s.reentry) {
       text(ctx, 'período ≈ 1 dia sideral — o satélite parece parado no céu',
         16, h - 16, { size: 9, weight: 700, color: Q.potential })
     } else if ((p.drag ?? 0) > 0 && !s.reentry) {
-      text(ctx, 'o arrasto tira energia — e por isso o satélite acelera',
+      text(ctx, 'o arrasto tira energia, e o satélite acelera (queda 20 mil vezes mais rápida)',
         16, h - 16, { size: 9, color: Q.thermal })
     }
 
@@ -218,15 +223,15 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
     const gw = w - gx - 26
     const t1 = Math.max(3600, s.t)
     const t0 = 0
-    const hd = s.hist.map(d => [d[0] / 86400, d[1]])
-    const vd = s.hist.map(d => [d[0] / 86400, d[2]])
-    const days1 = Math.max(0.05, t1 / 86400)
+    const hd = s.hist.map(d => [fallDays(d[0]), d[1]])
+    const vd = s.hist.map(d => [fallDays(d[0]), d[2]])
+    const days1 = fallDays(t1)
 
     caption(ctx, 'Altitude', gx, 26, A)
     plot(ctx, { x: gx, y: 36, w: gw, h: h * 0.31 }, {
       xDomain: [0, days1], yDomain: [0, Math.max(500, s.alt0 * 1.15)],
       xTicks: 3, yTicks: 3,
-      fmtX: q => q.toFixed(2), fmtY: q => q.toFixed(0),
+      fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(0),
       yLabel: 'h (km)',
       rules: [{ y: 100, color: hexA(Q.danger, 0.6), label: 'Kármán' }],
       series: [{ points: hd, color: A, width: 1.8, fill: true }],
@@ -239,8 +244,8 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
     plot(ctx, { x: gx, y: py, w: gw, h: h - py - 54 }, {
       xDomain: [0, days1], yDomain: [vmin, vmax],
       xTicks: 3, yTicks: 3,
-      fmtX: q => q.toFixed(2), fmtY: q => q.toFixed(2),
-      xLabel: 'tempo (dias)', yLabel: 'v (km/s)',
+      fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(2),
+      xLabel: 'tempo de queda (dias)', yLabel: 'v (km/s)',
       series: [{ points: vd, color: Q.velocity, width: 1.8 }],
     })
     legend(ctx, gx, h - 16, [{ label: 'cai de altitude, ganha velocidade', color: Q.velocity }])

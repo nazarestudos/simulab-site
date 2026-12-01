@@ -188,7 +188,8 @@ export default function AtwoodCanvas({ params, running, resetKey }) {
     const vEnd = Math.abs(a) * tEnd
     caption(ctx, 'Velocidade na queda', gx, 26, A)
     plot(ctx, { x: gx, y: 38, w: gw, h: h * 0.30 }, {
-      xDomain: [0, Math.max(0.5, tEnd * 1.08)], yDomain: [0, Math.max(0.5, vEnd * 1.15)],
+      // eixos fixos: só assim a inclinação da reta mostra a aceleração
+      xDomain: [0, 4.2], yDomain: [0, 6],
       xTicks: 3, yTicks: 3,
       fmtX: t => `${t.toFixed(1)} s`, fmtY: v => v.toFixed(1),
       yLabel: 'v (m/s)',

@@ -21,6 +21,11 @@
 // melhor ângulo passa a ser MENOR que 45°. O voo é integrado por
 // Runge–Kutta de 2ª ordem; a curva de alcance com ar é calculada
 // integrando um lançamento para cada ângulo.
+//
+// A ESCALA É FIXA: a janela (em metros) é escolhida pela pessoa e não
+// depende de v₀ nem de g. Se dependesse, Terra, Lua e Júpiter dariam a
+// mesma curva na tela — foi um defeito da versão anterior. O voo corre
+// em tempo real: na Lua, o projétil também demora mais para cair.
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
@@ -33,18 +38,26 @@ const RAD = Math.PI / 180
 const K_AIR = 0.025      // m⁻¹ — bola de futebol (m 0,43 kg, r 11 cm, C 0,47)
 const STROBE = 0.25      // s entre marcas do estroboscópio
 const PAUSE = 1.1        // s parado no chão antes de relançar
+const VS = 1.3           // px por m/s nas setas de velocidade
 const CANNON0 = 24       // px — comprimento do canhão com v₀ = 0
 const CANNON_K = 1.5     // px por m/s
 
-function geom(view, v0, g) {
+// Largura da janela (m), duração do gráfico de velocidades (s) e quantas
+// marcas do estroboscópio pular (senão, em voos longos, elas se juntam)
+const WINDOWS = [
+  { m: 80,   t: 6,  skip: 1,  label: '80 m' },
+  { m: 400,  t: 24, skip: 4,  label: '400 m' },
+  { m: 1600, t: 66, skip: 16, label: '1,6 km' },
+]
+const windowOf = p => WINDOWS[p.janela ?? 0] ?? WINDOWS[0]
+
+function geom(view, win) {
   const { w, h } = view
   const compact = w < 640
   const stageW = compact ? w : w * 0.60
-  const refMax = (v0 * v0) / g                 // alcance a 45° no vácuo
-  const padL = 44, padR = 20, padB = 44, padT = 44
-  const ppm = Math.min((stageW - padL - padR) / Math.max(refMax, 1),
-                       (h - padT - padB) / Math.max(refMax / 2, 1))
-  return { compact, stageW, refMax, ppm, ox: padL, oy: h - padB }
+  const ox = 44, oy = h - 44
+  const ppmOf = o => (stageW - ox - 24) / o.m
+  return { compact, stageW, ppm: ppmOf(win), ppmOf, ox, oy, roomH: oy - 70 }
 }
 
 /** Derivadas do estado [x, y, vx, vy]. */
@@ -83,7 +96,7 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
   const launch = (s, p) => {
     const v0 = p.v0 ?? 25, ang = (p.angulo ?? 45) * RAD
     s.b = { x: 0, y: 0, vx: v0 * Math.cos(ang), vy: v0 * Math.sin(ang) }
-    s.t = 0; s.nextDot = STROBE
+    s.t = 0; s.nextDot = STROBE; s.tick = 0
     s.path = [[0, 0]]; s.dots = []
     s.hmax = 0; s.flying = true; s.wait = 0
     s.vhist = [[0, s.b.vx, s.b.vy]]
@@ -100,9 +113,6 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
     const k = (p.ar ?? 0) === 1 ? K_AIR : 0
     const key = `${p.v0}|${p.angulo}|${g}|${k}`
     if (key !== s.key) {
-      // mudar a gravidade ou o ar torna as comparações antigas sem sentido
-      const env = `${g}|${k}`
-      if (s.env !== env) { s.env = env; s.ghosts = [] }
       s.key = key
       s.last = null          // o alcance medido é o DESTE lançamento
       launch(s, p)
@@ -131,14 +141,15 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
       s.last = { R: s.b.x, H: s.hmax, T: s.t, deg: p.angulo ?? 45 }
       // guarda o tiro para comparar com os próximos (até 3, sem repetir)
       if (!s.ghosts.some(gh => gh.key === key)) {
-        s.ghosts.push({ key, deg: p.angulo ?? 45, R: s.b.x, path: s.path.slice() })
+        s.ghosts.push({ key, deg: p.angulo ?? 45, v0: p.v0 ?? 25, g, air: k > 0, path: s.path.slice() })
         if (s.ghosts.length > 4) s.ghosts.shift()
       }
       return
     }
     if (s.t >= s.nextDot) { s.dots.push([s.b.x, s.b.y]); s.nextDot += STROBE }
-    s.path.push([s.b.x, s.b.y])
-    if (s.path.length > 2400) s.path.splice(0, 2)
+    if (++s.tick % 4 === 0) s.path.push([s.b.x, s.b.y])
+    // voo longo: fica com metade dos pontos, sem perder o começo da curva
+    if (s.path.length > 3000) s.path = s.path.filter((_, i) => i % 2 === 0)
     const lastV = s.vhist[s.vhist.length - 1]
     if (s.t - lastV[0] > 0.03) s.vhist.push([s.t, s.b.vx, s.b.vy])
   }, [])
@@ -154,7 +165,8 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
     const air = (p.ar ?? 0) === 1
     const k   = air ? K_AIR : 0
 
-    const { compact, stageW, refMax, ppm, ox, oy } = geom(view, v0, g)
+    const win = windowOf(p)
+    const { compact, stageW, ppm, ppmOf, ox, oy, roomH } = geom(view, win)
     const X = x => ox + x * ppm
     const Y = y => oy - y * ppm
 
@@ -162,6 +174,15 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
     const Tv = (2 * v0 * Math.sin(ang)) / g
     const Hv = (v0 * Math.sin(ang)) ** 2 / (2 * g)
     const Rv = (v0 * v0 * Math.sin(2 * ang)) / g
+
+    // alcance e altura previstos (com ar, integrando um voo inteiro)
+    const flKey = `${v0}|${deg}|${g}|${k}`
+    if (s.flKey !== flKey) { s.flKey = flKey; s.fl = air ? flight(v0, deg, g, k) : { R: Rv, H: Hv } }
+    const fits = o => s.fl.R <= o.m && s.fl.H * ppmOf(o) <= roomH
+    const better = WINDOWS.find(fits) ?? WINDOWS[WINDOWS.length - 1]
+
+    ctx.save()
+    ctx.beginPath(); ctx.rect(0, 0, stageW, h); ctx.clip()
 
     // ── Chão e régua de distância ─────────────────────────────────
     ground(ctx, 10, stageW - 6, oy)
@@ -183,7 +204,19 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
       gh.path.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(X(x), Y(y)) : ctx.lineTo(X(x), Y(y))))
       ctx.stroke()
       const mid = gh.path[Math.floor(gh.path.length / 2)]
-      text(ctx, `${gh.deg.toFixed(0)}°`, X(mid[0]), Y(mid[1]) - 6, { size: 9, color: C.muted, align: 'center' })
+      // o rótulo diz o que mudou em relação ao tiro atual
+      const end = X(gh.path[gh.path.length - 1][0])
+      if (gh.g !== g) {
+        // outro mundo: o rótulo vai no chão, onde o tiro caiu
+        ctx.fillStyle = C.ink
+        ctx.fillRect(end - 1, oy - 5, 2, 10)
+        text(ctx, `g ${gh.g.toFixed(1).replace('.', ',')}`, end, oy + 32, { size: 9, color: C.dim, align: 'center' })
+        continue
+      }
+      const lab = gh.air !== air ? (gh.air ? 'com ar' : 'sem ar')
+        : gh.v0 !== v0 ? `${gh.v0.toFixed(0)} m/s`
+        : `${gh.deg.toFixed(0)}°`
+      text(ctx, lab, X(mid[0]), Y(mid[1]) - 6, { size: 9, color: C.muted, align: 'center' })
     }
 
     // ── Parábola do vácuo, como referência quando há ar ───────────
@@ -211,7 +244,8 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
       s.path.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(X(x), Y(y)) : ctx.lineTo(X(x), Y(y))))
       ctx.stroke()
 
-      for (const [x, y] of s.dots) {
+      for (const [i, [x, y]] of s.dots.entries()) {
+        if ((i + 1) % win.skip) continue
         ctx.fillStyle = C.ink
         ctx.fillRect(X(x) - 2.5, Y(y) - 2.5, 5, 5)
         // a sombra no chão: sempre igualmente espaçada no vácuo
@@ -224,7 +258,7 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
         ctx.strokeStyle = hexA(Q.potential, 0.7)
         ctx.setLineDash([3, 4])
         ctx.lineWidth = 1
-        ctx.beginPath(); ctx.moveTo(ox, Y(s.hmax)); ctx.lineTo(X(Math.min(s.b.x, refMax)), Y(s.hmax)); ctx.stroke()
+        ctx.beginPath(); ctx.moveTo(ox, Y(s.hmax)); ctx.lineTo(X(s.b.x), Y(s.hmax)); ctx.stroke()
         ctx.setLineDash([])
         text(ctx, `${s.hmax.toFixed(1).replace('.', ',')} m`, ox + 6, Y(s.hmax) - 6, { size: 10, weight: 700, color: Q.potential })
       }
@@ -237,7 +271,7 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
 
       // projétil e componentes da velocidade
       if (s.flying) {
-        const vs = Math.min(ppm * 0.6, 3.2)
+        const vs = VS
         const bx = X(s.b.x), by = Y(s.b.y)
         arrow(ctx, bx, by, bx + s.b.vx * vs, by, { color: Q.kinetic, width: 2, label: 'vₓ' })
         arrow(ctx, bx, by, bx, by - s.b.vy * vs, { color: Q.potential, width: 2, label: 'vᵧ' })
@@ -249,7 +283,7 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
     // ── Canhão: a ponta pode ser arrastada (ângulo e velocidade) ──
     const cl = CANNON0 + v0 * CANNON_K
     const tx = ox + Math.cos(ang) * cl, ty = oy - Math.sin(ang) * cl
-    ctx.strokeStyle = C.ink
+    ctx.strokeStyle = hexA(C.ink, 0.6)      // translúcido: não esconde tiros curtos
     ctx.lineWidth = 5
     ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(tx, ty); ctx.stroke()
     ctx.fillStyle = C.ink
@@ -260,6 +294,8 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
     text(ctx, `${deg.toFixed(0)}°`, ox + 34, oy - 8, { size: 11, weight: 700, color: A })
     handle(ctx, tx, ty, 4, s.hover || s.drag, A)
 
+    ctx.restore()
+
     // ── Estado ────────────────────────────────────────────────────
     const otimo = !air && Math.abs(deg - 45) < 0.6
     const est = s.drag
@@ -268,8 +304,15 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
         ? { t: 'Com ar a curva cai mais íngreme do que sobe e o alcance encolhe', c: Q.thermal }
         : otimo
           ? { t: '45°: o maior alcance possível no vácuo', c: Q.potential }
-          : { t: 'Marcas a cada 0,25 s: espaçamento igual no chão, desigual na altura', c: C.dim }
-    const hintY = caption(ctx, est.t, 16, 24, est.c, stageW - 28)
+          : { t: `Marcas a cada ${String(STROBE * win.skip).replace('.', ',')} s: espaçamento igual no chão, desigual na altura`, c: C.dim }
+    let hintY = caption(ctx, est.t, 16, 24, est.c, stageW - 28)
+    if (!fits(win) && better !== win) {
+      hintY = caption(ctx, `O tiro sai da tela: use a janela de ${better.label}`, 16, hintY + 4, Q.warn, stageW - 28)
+    } else if (!fits(win)) {
+      hintY = caption(ctx, 'Alto demais até para a maior janela', 16, hintY + 4, Q.warn, stageW - 28)
+    } else if (better.m < win.m && s.fl.R < win.m / 8) {
+      hintY = caption(ctx, `Tiro curto: a janela de ${better.label} mostra de perto`, 16, hintY + 4, Q.warn, stageW - 28)
+    }
     if (!s.moved) caption(ctx, 'Arraste a ponta do canhão para mirar', 16, hintY + 4, C.dim)
 
     // ── Leituras ──────────────────────────────────────────────────
@@ -303,10 +346,10 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
         s.best = s.curve.reduce((m, c) => (c[1] > m[1] ? c : m), s.curve[0])
       }
     }
-    const here = air ? flight(v0, deg, g, k).R : Rv
+    const here = s.fl.R
     caption(ctx, 'Alcance em cada ângulo', gx, 26, A)
     plot(ctx, { x: gx, y: 38, w: gw, h: h * 0.34 }, {
-      xDomain: [0, 90], yDomain: [0, refMax * 1.12],
+      xDomain: [0, 90], yDomain: [0, win.m],
       xTicks: 3, yTicks: 2,
       fmtX: x => `${x.toFixed(0)}°`, fmtY: y => y.toFixed(0),
       xLabel: 'ângulo de lançamento', yLabel: 'alcance (m)',
@@ -325,13 +368,11 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
     const py0 = h * 0.34 + 112
     const ph  = h - py0 - 40
     if (ph > 54) {
-      const tMax = Math.max(Tv, s.t, 0.5) * 1.05
-      const vTop = Math.max(v0, 1)
       caption(ctx, 'As duas velocidades no tempo', gx, py0 - 12, A)
       plot(ctx, { x: gx, y: py0, w: gw, h: ph }, {
-        xDomain: [0, tMax], yDomain: [-vTop, vTop],
+        xDomain: [0, win.t], yDomain: [-50, 50],
         xTicks: 3, yTicks: 2,
-        fmtX: t => `${t.toFixed(1)} s`, fmtY: v => v.toFixed(0),
+        fmtX: t => `${t.toFixed(0)} s`, fmtY: v => v.toFixed(0),
         yLabel: 'v (m/s)',
         rules: [{ y: 0, color: C.faint, dash: [] }],
         series: [
@@ -346,7 +387,7 @@ export default function LancamentoProjetilCanvas({ params, running, resetKey }) 
   const onPointer = useCallback((kind, pt, s, p, view) => {
     if (!s) return null
     const v0 = p.v0 ?? 25, ang = (p.angulo ?? 45) * RAD
-    const { ox, oy } = geom(view, v0, p.gravidade ?? 9.8)
+    const { ox, oy } = geom(view, windowOf(p))
     const cl = CANNON0 + v0 * CANNON_K
     const tx = ox + Math.cos(ang) * cl, ty = oy - Math.sin(ang) * cl
     const over = Math.hypot(pt.x - tx, pt.y - ty) < 22
