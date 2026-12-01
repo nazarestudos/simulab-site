@@ -23,6 +23,7 @@ import {
 
 const A = ACCENT['fisica-classica']
 const G = 9.8
+const FORCES = [40, 200]   // N — força que mede 80 px, escolhida pela pessoa
 const RAD = Math.PI / 180
 const RAMP = 4.0      // m — comprimento da rampa
 const START = 0.35    // m — onde o bloco é largado (a partir do topo)
@@ -154,8 +155,9 @@ export default function PlanoInclinadoCanvas({ params, running, resetKey }) {
     const cxB = px + ox * side / 2
     const cyB = py + oy * side / 2
 
-    // ── Forças: o peso mede 78 px; o resto na mesma escala ────────
-    const fs = 78 / (m * G)
+    // ── Forças, em escala fixa: mais massa, setas maiores ─────────
+    const fRef = FORCES[p.escala ?? 0] ?? FORCES[0]
+    const fs = 80 / fRef
     // decomposição do peso (tracejada): P⊥ e o fechamento do triângulo
     ctx.strokeStyle = C.faint
     ctx.setLineDash([3, 4])
@@ -182,7 +184,11 @@ export default function PlanoInclinadoCanvas({ params, running, resetKey }) {
       : s.done
         ? { t: `Desceu os ${(RAMP - START).toFixed(2).replace('.', ',')} m em ${s.last.t.toFixed(2).replace('.', ',')} s`, c: Q.warn }
         : { t: 'Desliza: a parte do peso ao longo da rampa vence o atrito', c: Q.kinetic }
-    caption(ctx, est.t, 16, 24, est.c)
+    const hintY = caption(ctx, est.t, 16, 24, est.c, stageW - 28)
+    const fBest = FORCES.find(f => m * G <= f * 1.1) ?? FORCES[1]
+    if (fBest !== fRef) {
+      caption(ctx, `${m * G > fRef ? 'Setas grandes' : 'Setas pequenas'} demais: use a escala de ${fBest} N`, 16, hintY + 2, Q.warn, stageW - 28)
+    }
     if (!s.moved) caption(ctx, 'Arraste o topo da rampa para inclinar', 16, h - 14, C.dim)
 
     // ── Leituras ──────────────────────────────────────────────────

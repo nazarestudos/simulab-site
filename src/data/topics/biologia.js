@@ -199,10 +199,11 @@ export const ARTIGOS = [
     "simulation": {
       "component": "cadeia-alimentar",
       "subtitle": "Dinâmica Predador-Presa (Lotka-Volterra)",
-      "about": "Integra as equações de Lotka-Volterra reais: as presas crescem sozinhas e são comidas na proporção dos encontros, os predadores morrem sozinhos e crescem comendo. O resultado são oscilações defasadas — o pico dos predadores vem sempre depois do pico das presas — e o retrato de fase é uma órbita fechada, a assinatura do ciclo perpétuo. Ajuste o número inicial de predadores e presas e veja o ciclo mudar de amplitude.",
+      "about": "Integra as equações de Lotka-Volterra reais: as presas crescem sozinhas e são comidas na proporção dos encontros, os predadores morrem sozinhos e crescem comendo. O resultado são oscilações defasadas — o pico dos predadores vem sempre depois do pico das presas — e o retrato de fase é uma órbita fechada, a assinatura do ciclo perpétuo. Ajuste o número inicial de predadores e presas e veja o ciclo mudar de amplitude. O eixo das populações é fixo, então a diferença de amplitude aparece na tela. Se o ciclo não couber, aumente a escala.",
       "icon": "bio",
       "iconColor": "#7ea88f",
       "controls": [
+        {"id":"escala","type":"select","label":"População máxima nos gráficos","default":0,"options":[{"value":0,"label":"200"},{"value":1,"label":"400"},{"value":2,"label":"800"}]},
         {
           "id": "preys",
           "label": "População Inicial de Presas",

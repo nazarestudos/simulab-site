@@ -221,12 +221,14 @@ export default function ReacoesQuimicasCanvas({ params, running, resetKey }) {
 
     // Distribuição de energias (2D/3D): f(E) ∝ √E · exp(−E/RT)
     const eMax = 120000   // J/mol
+    // Normalizada (área = 1) e com eixo fixo no pico da temperatura mais
+    // baixa (−50 °C): ao aquecer, a curva achata e a cauda cresce.
+    const pdf = (E, Tk) => (2 / Math.sqrt(Math.PI)) * Math.pow(R * Tk, -1.5) * Math.sqrt(E) * Math.exp(-E / (R * Tk))
     const curve = []
-    let peak = 0
-    for (let i = 0; i <= 120; i++) {
-      const E = (i / 120) * eMax
-      const f = Math.sqrt(E) * Math.exp(-E / (R * T))
-      peak = Math.max(peak, f)
+    const peak = pdf((R * 223.15) / 2, 223.15)
+    for (let i = 0; i <= 240; i++) {
+      const E = (i / 240) * eMax
+      const f = pdf(E, T)
       curve.push([E / 1000, f])
     }
     const tail = curve.filter(c => c[0] * 1000 >= EA)

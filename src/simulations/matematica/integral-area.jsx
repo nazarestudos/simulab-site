@@ -165,18 +165,17 @@ export default function IntegralAreaCanvas({ params, running, resetKey }) {
     const gx = stageW + 46
     const gw = w - gx - 22
     const conv = []
-    for (let k = 1; k <= 60; k++) conv.push([k, riemann(a, b, k, shift)])
-    const lo = Math.min(exata, ...conv.map(c => c[1])), hi = Math.max(exata, ...conv.map(c => c[1]))
-    const pad = Math.max((hi - lo) * 0.12, 0.05)
-    caption(ctx, 'A soma se aproxima da área', gx, 26, A)
+    const relErr = sum => (exata > 1e-9 ? ((sum - exata) / exata) * 100 : 0)
+    for (let k = 1; k <= 60; k++) conv.push([k, relErr(riemann(a, b, k, shift))])
+    caption(ctx, 'O erro da soma vai a zero', gx, 26, A)
     plot(ctx, { x: gx, y: 38, w: gw, h: h * 0.32 }, {
-      xDomain: [1, 60], yDomain: [lo - pad, hi + pad],
+      xDomain: [1, 60], yDomain: [-60, 60],      // %, fixo
       xTicks: 3, yTicks: 2,
-      fmtX: x => x.toFixed(0), fmtY: y => y.toFixed(1),
-      xLabel: 'número de retângulos', yLabel: 'soma',
-      rules: [{ y: exata, color: Q.potential, label: 'integral exata' }],
+      fmtX: x => x.toFixed(0), fmtY: y => `${y.toFixed(0)}%`,
+      xLabel: 'número de retângulos', yLabel: 'erro',
+      rules: [{ y: 0, color: Q.potential, label: 'integral exata' }],
       series: [{ points: conv, color: A, width: 2 }],
-      markers: [{ x: n, y: soma, color: Q.velocity, r: 4.5 }],
+      markers: [{ x: n, y: relErr(soma), color: Q.velocity, r: 4.5 }],
     })
 
     // ── Área acumulada A(x) = ∫ₐˣ f ───────────────────────────────
@@ -194,9 +193,10 @@ export default function IntegralAreaCanvas({ params, running, resetKey }) {
       }
       caption(ctx, 'Área acumulada de a até x', gx, py0 - 12, A)
       plot(ctx, { x: gx, y: py0, w: gw, h: ph }, {
-        xDomain: [a, b], yDomain: [0, Math.max(exata, soma) * 1.12],
+        // eixos fixos: cabem todos os limites (a maior área é 17,5)
+        xDomain: [-5, 5], yDomain: [0, 18],
         xTicks: 4, yTicks: 2,
-        fmtX: x => x.toFixed(1), fmtY: y => y.toFixed(1),
+        fmtX: x => x.toFixed(1), fmtY: y => y.toFixed(0),
         xLabel: 'x', yLabel: 'área',
         series: [
           { points: stairs, color: hexA(A, 0.9), width: 1.5 },

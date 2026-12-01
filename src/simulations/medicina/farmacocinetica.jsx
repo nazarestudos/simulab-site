@@ -99,16 +99,14 @@ export default function FarmacocineticaCanvas({ params, running, resetKey }) {
     const totalDoses = Math.ceil(HOURS / TAU)
     const curve = []
     const single = []
-    let peak = 0
     for (let i = 0; i <= 400; i++) {
       const t = (i / 400) * HOURS
       const cm = concAt(t, ka, ke, totalDoses)
       curve.push([t, cm])
       single.push([t, bateman(t, ka, ke)])
-      peak = Math.max(peak, cm)
     }
     const traced = curve.filter(c => c[0] <= s.t)
-    const yMax = Math.max(peak * 1.15, MTC * 1.2)
+    const yMax = 28      // mg/L, fixo: o maior pico possível é 26
 
     caption(ctx, `Concentração plasmática · ${DOSE} mg a cada ${TAU} h`, gx, gy - 12, A)
 

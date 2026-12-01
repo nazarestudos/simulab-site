@@ -527,11 +527,12 @@ export const ARTIGOS = [
     "simulation": {
       "component": "empuxo",
       "subtitle": "Empuxo e Flutuação",
-      "about": "Um cubo de 1 m³ num tanque de 4 m de largura, com a 2ª Lei integrada de verdade: o bloco cai, mergulha, balança e só então assenta. Arraste o bloco para cima ou para baixo e solte. As setas finas azuis mostram de onde vem o empuxo: a pressão cresce com a profundidade, então a face de baixo é mais empurrada que a de cima. Repare que o nível da água sobe — é o volume submerso deslocando líquido, o que Arquimedes notou na banheira. Flutuando, a fração submersa é exatamente a razão entre as densidades; passe a densidade do objeto acima da do líquido e nem o empuxo máximo alcança o peso.",
+      "about": "Um cubo de 1 m³ num tanque de 4 m de largura, com a 2ª Lei integrada de verdade: o bloco cai, mergulha, balança e só então assenta. Arraste o bloco para cima ou para baixo e solte. As setas finas azuis mostram de onde vem o empuxo: a pressão cresce com a profundidade, então a face de baixo é mais empurrada que a de cima. Repare que o nível da água sobe — é o volume submerso deslocando líquido, o que Arquimedes notou na banheira. Flutuando, a fração submersa é exatamente a razão entre as densidades; passe a densidade do objeto acima da do líquido e nem o empuxo máximo alcança o peso. As setas e as barras de força têm escala fixa: compare o isopor com a madeira e veja o peso crescer. Para materiais bem mais densos que a água, como o alumínio, use a escala de 30 kN.",
       "icon": "waves",
       "iconColor": "#8a97a6",
-      "presets": [{"label": "Isopor", "values": {"densidadeObjeto": 100, "densidadeLiquido": 1000}}, {"label": "Madeira", "values": {"densidadeObjeto": 600, "densidadeLiquido": 1000}}, {"label": "Iceberg no mar", "values": {"densidadeObjeto": 920, "densidadeLiquido": 1025}}, {"label": "Pessoa no Mar Morto", "values": {"densidadeObjeto": 990, "densidadeLiquido": 1240}}, {"label": "Alumínio", "values": {"densidadeObjeto": 2700, "densidadeLiquido": 1000}}],
+      "presets": [{"label":"Isopor","values":{"densidadeObjeto":100,"densidadeLiquido":1000,"escala":0}},{"label":"Madeira","values":{"densidadeObjeto":600,"densidadeLiquido":1000,"escala":0}},{"label":"Iceberg no mar","values":{"densidadeObjeto":920,"densidadeLiquido":1025,"escala":0}},{"label":"Pessoa no Mar Morto","values":{"densidadeObjeto":990,"densidadeLiquido":1240,"escala":0}},{"label":"Alumínio","values":{"densidadeObjeto":2700,"densidadeLiquido":1000,"escala":1}}],
       "controls": [
+        {"id":"escala","type":"select","label":"Escala das forças","default":0,"options":[{"value":0,"label":"15 kN"},{"value":1,"label":"30 kN"}]},
         {
           "id": "densidadeObjeto",
           "label": "Densidade do objeto",

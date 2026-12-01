@@ -239,10 +239,10 @@ export default function ConservacaoEnergiaCanvas({ params, running, resetKey }) 
     const bw = 86, bh = 54
     const bx0 = stageW - bw - 22, by0 = h - bh - 34
     bars(ctx, bx0, by0, bw, bh, [
-      { label: 'Ec', value: Ec, max: E0 || 1, color: Q.kinetic },
-      { label: 'Ep', value: Ep, max: E0 || 1, color: Q.potential },
-      { label: 'Em', value: Em, max: E0 || 1, color: C.ink },
-      { label: 'Q',  value: calor, max: E0 || 1, color: Q.thermal },
+      { label: 'Ec', value: Ec, max: M * G * HMAX, color: Q.kinetic },
+      { label: 'Ep', value: Ep, max: M * G * HMAX, color: Q.potential },
+      { label: 'Em', value: Em, max: M * G * HMAX, color: C.ink },
+      { label: 'Q',  value: calor, max: M * G * HMAX, color: Q.thermal },
     ], { barWidth: 14 })
 
     // ── Leituras ──────────────────────────────────────────────────

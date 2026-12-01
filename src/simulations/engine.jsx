@@ -152,6 +152,26 @@ export function caption(ctx, str, x, y, color = C.muted, maxW) {
   return y + lines.length * lh      // linha livre seguinte, para quem empilha legendas
 }
 
+/**
+ * Nota de rodapé: a ÚLTIMA linha fica em y, e o que não couber em maxW
+ * sobe para as linhas de cima, em vez de sair pela borda (celular).
+ */
+export function footnote(ctx, str, x, y, maxW, opts = {}) {
+  if (ctx.canvas.__bare) return
+  const size = opts.size ?? 8.5
+  ctx.font = fontOf(ctx, size, opts.weight ?? 500)
+  const lines = []
+  let line = ''
+  for (const word of String(str).split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (line && ctx.measureText(next).width > maxW) { lines.push(line); line = word }
+    else line = next
+  }
+  if (line) lines.push(line)
+  const lh = fitSize(ctx, size) + 4
+  lines.forEach((ln, k) => text(ctx, ln, x, y - (lines.length - 1 - k) * lh, { color: C.muted, ...opts, size }))
+}
+
 // ── Leituras ─────────────────────────────────────────────────────
 // rows = [{ k, v, c? }] — nome, valor, cor opcional.
 // Se a página registrou um destino (SimClock.onReadout), as leituras

@@ -28,6 +28,11 @@ import {
 
 const A = ACCENT['matematica']
 
+// Escala FIXA. Com lados até 120 e ângulo de 30° a 150°, o desenho inteiro
+// (triângulo + três quadrados) nunca passa de 388 × 410 unidades.
+const BOX_W = 388, BOX_H = 410
+const CELL = 20          // lado do quadriculado de fundo, em unidades
+
 const COL_A = '#7ea88f'   // cateto a
 const COL_B = '#7a8fa8'   // cateto b
 const COL_C = '#a89a7a'   // hipotenusa
@@ -57,19 +62,36 @@ export default function PitagorasCanvas({ params, running, resetKey }) {
     const compact = w < 720
     const stageW = compact ? w : w * 0.62
 
-    // Escala para caber tudo
-    const span = a + b + c
-    const k = Math.min(stageW * 0.9, h * 0.9) / (span * 0.92)
+    const k = Math.min((stageW - 20) / BOX_W, (h - 84) / BOX_H)
 
     // Vértices do triângulo: C na origem, B ao longo de +x, A pelo ângulo
     const A_ = a * k, B_ = b * k, C_ = c * k
-    const ox = stageW * 0.44
-    const oy = h * 0.50
+    let Vc = [0, 0]
+    let Vb = [B_, 0]
+    let Va = [A_ * Math.cos(gRad), -A_ * Math.sin(gRad)]
 
-    // Vértices (C = vértice do ângulo γ)
-    const Vc = [ox, oy]
-    const Vb = [ox + B_, oy]
-    const Va = [ox + A_ * Math.cos(gRad), oy - A_ * Math.sin(gRad)]
+    // Só a POSIÇÃO acompanha a figura (para centralizá-la); o tamanho, não.
+    // Os quadrados saem do lado oposto ao interior do triângulo.
+    const corners = [Vc, Vb, Va]
+    for (const [P, Qp] of [[Va, Vc], [Vc, Vb], [Vb, Va]]) {
+      const ex = Qp[0] - P[0], ey = Qp[1] - P[1]
+      corners.push([P[0] - ey, P[1] + ex], [Qp[0] - ey, Qp[1] + ex])
+    }
+    const xs = corners.map(q => q[0]), ys = corners.map(q => q[1])
+    const ox = stageW / 2 - (Math.min(...xs) + Math.max(...xs)) / 2
+    const oy = (h + 4) / 2 - (Math.min(...ys) + Math.max(...ys)) / 2
+    Vc = [Vc[0] + ox, Vc[1] + oy]
+    Vb = [Vb[0] + ox, Vb[1] + oy]
+    Va = [Va[0] + ox, Va[1] + oy]
+
+    // Papel quadriculado preso ao vértice do ângulo
+    const cell = CELL * k
+    ctx.strokeStyle = C.grid
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    for (let gx = ((ox % cell) + cell) % cell; gx < stageW; gx += cell) { ctx.moveTo(gx, 38); ctx.lineTo(gx, h - 36) }
+    for (let gy = oy - Math.floor((oy - 38) / cell) * cell; gy < h - 36; gy += cell) { ctx.moveTo(0, gy); ctx.lineTo(stageW, gy) }
+    ctx.stroke()
 
     // ── Triângulo ────────────────────────────────────────────────
     ctx.beginPath()
@@ -128,8 +150,9 @@ export default function PitagorasCanvas({ params, running, resetKey }) {
 
       const cxq = (P[0] + Qp[0] + P2[0] + Q2[0]) / 4
       const cyq = (P[1] + Qp[1] + P2[1] + Q2[1]) / 4
-      text(ctx, label, cxq, cyq - 2, { size: 12, weight: 700, color: col, align: 'center' })
-      text(ctx, `${area.toFixed(0)}`, cxq, cyq + 13, { size: 9, color: hexA(col, 0.8), align: 'center' })
+      const sidePx = Math.hypot(dx, dy)
+      if (sidePx > 20) text(ctx, label, cxq, cyq + (sidePx > 42 ? -2 : 4), { size: 12, weight: 700, color: col, align: 'center' })
+      if (sidePx > 42) text(ctx, `${area.toFixed(0)}`, cxq, cyq + 13, { size: 9, color: hexA(col, 0.8), align: 'center' })
       return { P, Qp, P2, Q2, cx: cxq, cy: cyq }
     }
 
@@ -213,9 +236,9 @@ export default function PitagorasCanvas({ params, running, resetKey }) {
     ty += 20
     text(ctx, 'a área de cada quadrado é', tx, ty, { size: 8.5, color: C.muted })
     ty += 13
-    text(ctx, 'literalmente o lado ao quadrado —', tx, ty, { size: 8.5, color: C.muted })
+    text(ctx, 'literalmente o lado ao quadrado. Cada', tx, ty, { size: 8.5, color: C.muted })
     ty += 13
-    text(ctx, 'os números nos quadrados são reais.', tx, ty, { size: 8.5, color: C.muted })
+    text(ctx, 'quadradinho do fundo vale 20 × 20 = 400.', tx, ty, { size: 8.5, color: C.muted })
   }, [])
 
   return (

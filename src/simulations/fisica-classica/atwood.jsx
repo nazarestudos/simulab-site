@@ -143,8 +143,8 @@ export default function AtwoodCanvas({ params, running, resetKey }) {
     ctx.fillStyle = C.ink
     ctx.fillRect(cx - 3, pulleyY - 3, 6, 6)
 
-    // vetores: o peso maior mede 62 px; a tração sai na mesma escala
-    const fs = 62 / (Math.max(m1, m2) * G)
+    // vetores em escala fixa: 10 kg (a maior massa) pesam 62 px
+    const fs = 62 / (10 * G)
     const drawBody = (x, top, side, m, name, id) => {
       const cy = top + side / 2
       arrow(ctx, x, top + side, x, top + side + m * G * fs, { color: hexA(C.ink, 0.55), width: 1.8 })

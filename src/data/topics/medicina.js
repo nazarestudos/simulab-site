@@ -115,7 +115,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "imunologia",
       "subtitle": "Batalha dos Glóbulos Brancos e Vírus",
-      "about": "Acompanhe a briga entre os pontinhos vermelhos (vírus) e as suas defesas azuis (anticorpos). Altere a \"Força de Resposta\" (como se tivesse tomado uma Vacina) e veja como a defesa varre e elimina o vírus rapidamente, impedindo a doença de se multiplicar e tomar o corpo.",
+      "about": "Acompanhe a briga entre os pontinhos vermelhos (vírus) e as suas defesas azuis (anticorpos). Altere a \"Força de Resposta\" (como se tivesse tomado uma Vacina) e veja como a defesa varre e elimina o vírus rapidamente, impedindo a doença de se multiplicar e tomar o corpo. Os gráficos usam escala logarítmica fixa, como nos exames de carga viral: cada linha horizontal da carga viral vale 10 vezes a de baixo.",
       "icon": "shield",
       "iconColor": "#a67e7e",
       "controls": [

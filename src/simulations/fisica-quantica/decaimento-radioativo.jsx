@@ -18,7 +18,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   plot, legend, hexA, clamp,
 } from '../engine'
 
@@ -118,8 +118,8 @@ export default function DecaimentoCanvas({ params, running, resetKey }) {
       { label: iso.nome, color: A },
       { label: `${iso.filha} (já decaiu)`, color: 'rgba(255,255,255,0.3)' },
     ])
-    text(ctx, 'ninguém sabe qual núcleo decai a seguir; só o conjunto é previsível',
-      20, h - 16, { size: 8.5, color: C.muted })
+    footnote(ctx, 'ninguém sabe qual núcleo decai a seguir; só o conjunto é previsível',
+      20, h - 16, stageW - 32)
 
     // ── Leituras ──────────────────────────────────────────────────
     const sigma = Math.sqrt(Math.max(predicted * (1 - predicted / s.n0), 0))
@@ -159,7 +159,7 @@ export default function DecaimentoCanvas({ params, running, resetKey }) {
       xDomain: [0, HALVES_SHOWN],
       // no modo log, uma marca por metade: N₀, N₀/2, N₀/4 … — a reta
       // passa exatamente pelos cruzamentos da grade
-      yDomain: logScale ? [yTop - HALVES_SHOWN, yTop] : [0, yTop * 1.04],
+      yDomain: logScale ? [yTop - HALVES_SHOWN, yTop] : [0, 936],      // fixo: cabe a maior amostra (900)
       xTicks: HALVES_SHOWN, yTicks: logScale ? HALVES_SHOWN : 4,
       fmtX: q => (q < 1e-9 ? '0' : fmt(q * iso.half)),
       fmtY: q => (logScale ? Math.pow(2, q).toFixed(0) : q.toFixed(0)),

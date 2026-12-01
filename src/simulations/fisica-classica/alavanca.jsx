@@ -112,7 +112,7 @@ export default function AlavancaCanvas({ params, running, resetKey }) {
     }
 
     // ── Pesos apoiados na barra (como numa gangorra) ──────────────
-    const fs = 56 / (Math.max(me, md) * G)      // o maior peso mede 56 px
+    const fs = 56 / (10 * G)                    // escala fixa: 10 kg medem 56 px
     const armY = pivotY - 132                   // linha de cota dos braços
     const drawPeso = (dist, m, sgn, id) => {
       const [bx, by] = P(sgn * dist)
@@ -179,7 +179,7 @@ export default function AlavancaCanvas({ params, running, resetKey }) {
     const gx = stageW + 46
     const gw = w - gx - 22
     caption(ctx, 'Os dois torques', gx, 26, A)
-    const top = Math.max(te, td) * 1.1
+    const top = 10 * G * 5 * 1.04        // maior torque possível: 10 kg a 5 m
     const bar = (y, val, label, color) => {
       ctx.fillStyle = 'rgba(255,255,255,0.09)'
       ctx.fillRect(gx, y, gw, 16)
@@ -198,7 +198,7 @@ export default function AlavancaCanvas({ params, running, resetKey }) {
     if (ph > 60) {
       const curve = []
       for (let d = 0.6; d <= 5.001; d += 0.1) curve.push([d, te / d])
-      const fTop = Math.max(te / 0.9, md * G * 1.2)
+      const fTop = 120                   // N, fixo: o maior peso é 98 N
       caption(ctx, 'Força que equilibra a esquerda, em cada distância', gx, py0 - 12, A)
       plot(ctx, { x: gx, y: py0, w: gw, h: ph }, {
         xDomain: [0, 5], yDomain: [0, fTop],

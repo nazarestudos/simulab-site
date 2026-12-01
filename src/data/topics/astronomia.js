@@ -237,11 +237,12 @@ export const ARTIGOS = [
     "simulation": {
       "component": "satelites-artificiais",
       "subtitle": "Simulador de Satélites em Órbita",
-      "about": "Usa a constante gravitacional real GM⊕ = 3,986 × 10¹⁴ m³/s². O arrasto usa um modelo de atmosfera exponencial de verdade (ρ decai com a altura de escala de ~60 km), e revela o paradoxo do satélite: o arrasto TIRA energia e mesmo assim o satélite ACELERA — porque perder energia encolhe a órbita, e órbitas baixas são mais rápidas (v ∝ 1/√r). Os gráficos mostram altitude caindo e velocidade subindo ao mesmo tempo. O tipo de órbita (LEO/MEO/GEO) é identificado pela altitude, e abaixo da linha de Kármán (100 km) o satélite reentra. Na vida real, essa queda leva meses ou anos. Aqui ela é acelerada 20 mil vezes em relação à órbita, e os gráficos contam o tempo de queda nessa proporção. Com o arrasto em 100%, dá para ver o satélite cair de 400 km até a reentrada.",
+      "about": "Usa a constante gravitacional real GM⊕ = 3,986 × 10¹⁴ m³/s². O arrasto usa um modelo de atmosfera exponencial de verdade (ρ decai com a altura de escala de ~60 km), e revela o paradoxo do satélite: o arrasto TIRA energia e mesmo assim o satélite ACELERA — porque perder energia encolhe a órbita, e órbitas baixas são mais rápidas (v ∝ 1/√r). Os gráficos mostram altitude caindo e velocidade subindo ao mesmo tempo. O tipo de órbita (LEO/MEO/GEO) é identificado pela altitude, e abaixo da linha de Kármán (100 km) o satélite reentra. Na vida real, essa queda leva meses ou anos. Aqui ela é acelerada 20 mil vezes em relação à órbita, e os gráficos contam o tempo de queda nessa proporção. Com o arrasto em 100%, dá para ver o satélite cair de 400 km até a reentrada. A escala é fixa em cada campo de visão: ao subir, o satélite se afasta da Terra na tela. No campo maior, o tempo corre 10 vezes mais rápido.",
       "icon": "orbit",
       "iconColor": "#ec4899",
-      "presets": [{"label": "Estação Espacial (400 km)", "values": {"altitude": 400}}, {"label": "GPS (20 200 km)", "values": {"altitude": 20200}}, {"label": "Geoestacionário (35 786 km)", "values": {"altitude": 35786}}],
+      "presets": [{"label":"Estação Espacial (400 km)","values":{"altitude":400,"janela":0}},{"label":"GPS (20 200 km)","values":{"altitude":20200,"janela":2}},{"label":"Geoestacionário (35 786 km)","values":{"altitude":35786,"janela":2}}],
       "controls": [
+        {"id":"janela","type":"select","label":"Campo de visão (altitude máxima)","default":0,"options":[{"value":0,"label":"700 km"},{"value":1,"label":"3.500 km"},{"value":2,"label":"40.000 km"}]},
         {
           "id": "altitude",
           "label": "Altitude da Órbita",
@@ -249,7 +250,7 @@ export const ARTIGOS = [
           "min": 200,
           "max": 36000,
           "default": 400,
-          "step": 100
+          "scale": "log", "step": 10
         },
         {
           "id": "drag",

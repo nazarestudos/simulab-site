@@ -160,11 +160,9 @@ export default function DerivadaTangenteCanvas({ params, running, resetKey }) {
     const gw = w - gx - 22
     const sec = []
     for (let k = 0.02; k <= 3.001; k += 0.04) sec.push([k, (f(x0 + k) - yP) / k])
-    const sMin = Math.min(mTan, ...sec.map(c => c[1])), sMax = Math.max(mTan, ...sec.map(c => c[1]))
-    const pad = Math.max((sMax - sMin) * 0.12, 0.2)
     caption(ctx, 'A secante quando h vai a zero', gx, 26, A)
     plot(ctx, { x: gx, y: 38, w: gw, h: h * 0.32 }, {
-      xDomain: [0, 3], yDomain: [sMin - pad, sMax + pad],
+      xDomain: [0, 3], yDomain: [-2, 14],      // fixo: cabe qualquer secante (−1 a 13,8)
       xTicks: 3, yTicks: 2,
       fmtX: x => x.toFixed(0), fmtY: y => y.toFixed(1),
       xLabel: 'h', yLabel: 'inclinação',

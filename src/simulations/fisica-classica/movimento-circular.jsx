@@ -22,6 +22,7 @@ import {
 } from '../engine'
 
 const A = ACCENT['fisica-classica']
+const FORCES = [40, 200, 1200]   // N — força que mede 70 px, escolhida pela pessoa
 const R_MAX = 5          // m — maior raio do controle
 const TRAIL_N = 80       // amostras do rastro (60 Hz → ~1,3 s)
 const HIST_S = 12        // s de história guardada para o gráfico
@@ -157,10 +158,10 @@ export default function MovimentoCircularCanvas({ params, running, resetKey }) {
         (cx + px) / 2 - ty * 14, (cy + py) / 2 + tx * 14 + 4,
         { size: 10, color: C.dim, align: 'center' })
 
-      // F_c: sempre para o centro. Comprimento ∝ F_c, limitado ao barbante.
+      // F_c: sempre para o centro, em escala fixa (pode passar dele).
       const ux = (cx - px) / (rpx || 1), uy = (cy - py) / (rpx || 1)
-      const fLen = Math.min(Fc * 1.6 + 10, rpx - 12)
-      if (fLen > 6) {
+      const fLen = Math.min((Fc / (FORCES[p.escala ?? 0] ?? FORCES[0])) * 70, 150)
+      if (fLen > 2) {
         arrow(ctx, px, py, px + ux * fLen, py + uy * fLen, { color: Q.force, width: 2.4 })
         text(ctx, 'F', px + ux * fLen * 0.55 + ty * 13, py + uy * fLen * 0.55 - tx * 13 + 4,
           { size: 11, weight: 700, color: Q.force, align: 'center' })
@@ -191,7 +192,12 @@ export default function MovimentoCircularCanvas({ params, running, resetKey }) {
       : cut
         ? { t: 'Barbante prestes a ser cortado…', c: Q.warn }
         : { t: 'A força puxa para o centro e só muda a direção de v', c: Q.force }
-    caption(ctx, est.t, 16, 24, est.c)
+    const hintY = caption(ctx, est.t, 16, 24, est.c, stageW - 28)
+    const fRef = FORCES[p.escala ?? 0] ?? FORCES[0]
+    const fBest = FORCES.find(f => Fc <= f * 1.4) ?? FORCES[FORCES.length - 1]
+    if (!s.free && fBest !== fRef && (Fc > fRef * 1.4 || Fc < fRef * 0.15)) {
+      caption(ctx, `Seta F ${Fc > fRef ? 'grande' : 'pequena'} demais: use a escala de ${fBest} N`, 16, hintY + 2, Q.warn, stageW - 28)
+    }
     if (!s.moved && !cut) caption(ctx, 'Arraste o corpo para mudar o raio', 16, h - 16, C.dim)
 
     // ── Leituras ──────────────────────────────────────────────────
@@ -235,7 +241,7 @@ export default function MovimentoCircularCanvas({ params, running, resetKey }) {
     const ph  = h - py0 - 40
     const curve = []
     for (let vv = 0; vv <= 15; vv += 0.5) curve.push([vv, (vv * vv) / r])
-    const aTop = Math.max(60, ac * 1.25)
+    const aTop = 230            // fixo: o maior valor é 15²/1 = 225 m/s²
     caption(ctx, `Aceleração para r = ${String(r).replace('.', ',')} m`, gx, py0 - 12, A)
     plot(ctx, { x: gx, y: py0, w: gw, h: ph }, {
       xDomain: [0, 15], yDomain: [0, aTop],

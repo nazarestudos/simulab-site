@@ -211,16 +211,19 @@ export default function ImunologiaCanvas({ params, running, resetKey }) {
     const gy = h * 0.14
     const gh = h * 0.44
 
-    const vMax = Math.max(20, s.peak1 * 1.2)
+    // Escala logarítmica e fixa, como nos exames de carga viral: ela vai
+    // de 1 a mais de 10 mil. Cada linha da grade multiplica por 10.
+    const lg = (v, floor) => Math.log10(Math.max(v, floor))
+    const fmtLog = q => { const v = 10 ** q; return v >= 1000 ? `${v / 1000} mil` : `${+v.toFixed(1)}`.replace('.', ',') }
 
-    caption(ctx, 'Resposta primária × secundária', gx, gy - 12, A)
+    caption(ctx, 'Primária × secundária (escala log)', gx, gy - 12, A, gw)
     plot(ctx, { x: gx, y: gy, w: gw, h: gh }, {
-      xDomain: [0, DAYS], yDomain: [0, vMax],
-      xTicks: 3, yTicks: 3,
-      fmtX: q => `${q.toFixed(0)}d`, fmtY: q => q.toFixed(0),
+      xDomain: [0, DAYS], yDomain: [-1, 5],
+      xTicks: 3, yTicks: 6,
+      fmtX: q => `${q.toFixed(0)}d`, fmtY: fmtLog,
       yLabel: 'carga viral',
       rules: [{ x: REINFECT_DAY, color: hexA(Q.warn, 0.7), label: 'reinfecção' }],
-      series: [{ points: s.hist.map(d => [d[0], d[1]]), color: Q.danger, width: 2, fill: true }],
+      series: [{ points: s.hist.map(d => [d[0], lg(d[1], 0.1)]), color: Q.danger, width: 2, fill: true }],
     })
 
     // Comparação numérica dos dois picos — o argumento da vacina
@@ -233,19 +236,18 @@ export default function ImunologiaCanvas({ params, running, resetKey }) {
     // ── Defesas ──────────────────────────────────────────────────
     const py = gy + gh + 46
     const ph = h - py - 52
-    const eMax = Math.max(20, ...s.hist.map(d => Math.max(d[2], d[3], d[4]))) * 1.15
 
-    caption(ctx, 'Defesas', gx, py - 10, C.muted)
+    caption(ctx, 'Defesas (escala log)', gx, py - 10, C.muted)
     plot(ctx, { x: gx, y: py, w: gw, h: ph }, {
-      xDomain: [0, DAYS], yDomain: [0, eMax],
+      xDomain: [0, DAYS], yDomain: [-1, 3],
       xTicks: 3, yTicks: 2,
-      fmtX: q => `${q.toFixed(0)}d`, fmtY: q => q.toFixed(0),
+      fmtX: q => `${q.toFixed(0)}d`, fmtY: fmtLog,
       xLabel: 'dias', yLabel: 'população',
       rules: [{ x: REINFECT_DAY, color: hexA(Q.warn, 0.5) }],
       series: [
-        { points: s.hist.map(d => [d[0], d[2]]), color: Q.field,     width: 1.7 },
-        { points: s.hist.map(d => [d[0], d[3]]), color: Q.potential, width: 1.7 },
-        { points: s.hist.map(d => [d[0], d[4]]), color: Q.warn,      width: 1.7, dash: [4, 2] },
+        { points: s.hist.map(d => [d[0], lg(d[2], 0.1)]), color: Q.field,     width: 1.7 },
+        { points: s.hist.map(d => [d[0], lg(d[3], 0.1)]), color: Q.potential, width: 1.7 },
+        { points: s.hist.map(d => [d[0], lg(d[4], 0.1)]), color: Q.warn,      width: 1.7, dash: [4, 2] },
       ],
     })
     legend(ctx, gx, h - 14, [

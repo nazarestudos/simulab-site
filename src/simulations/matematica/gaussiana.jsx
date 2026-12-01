@@ -29,6 +29,9 @@ const A = ACCENT['matematica']
 
 const ROWS = 12
 const BINS = ROWS + 1
+// Probabilidade no topo do histograma e do gráfico. É fixa: com mais viés,
+// a distribuição fica mais estreita E mais alta (o maior pico é 0,38).
+const P_TOP = 0.4
 
 /** Coeficiente binomial C(n,k), estável para n pequeno. */
 function binom(n, k) {
@@ -141,11 +144,10 @@ export default function GaussianaCanvas({ params, running, resetKey }) {
     const hy = top + boardH + 22
     const hh = h - hy - 34
     const bw = pegGap * 0.86
-    const maxBin = Math.max(1, ...s.bins)
 
     for (let k = 0; k < BINS; k++) {
       const bx = cx + (k - ROWS / 2) * pegGap - bw / 2
-      const frac = s.bins[k] / maxBin
+      const frac = s.total > 0 ? clamp(s.bins[k] / s.total / P_TOP, 0, 1) : 0
       const bh = frac * hh
       ctx.fillStyle = 'rgba(255,255,255,0.04)'
       ctx.fillRect(bx, hy, bw, hh)
@@ -162,21 +164,17 @@ export default function GaussianaCanvas({ params, running, resetKey }) {
     for (let i = 0; i <= 160; i++) {
       const k = (i / 160) * ROWS
       const pdf = Math.exp(-((k - mu) ** 2) / (2 * sigma * sigma)) / (sigma * Math.sqrt(2 * Math.PI))
-      // normaliza pela mesma escala do histograma (probabilidade do modo)
-      const pMode = Math.exp(0) / (sigma * Math.sqrt(2 * Math.PI))
       const X = cx + (k - ROWS / 2) * pegGap
-      const Y = hy + hh - (pdf / pMode) * hh * 0.94
+      const Y = hy + hh - (pdf / P_TOP) * hh      // mesma escala do histograma
       i === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y)
     }
     ctx.stroke()
 
     // Binomial exata, ponto a ponto
-    const pMax = Math.max(...Array.from({ length: BINS }, (_, k) =>
-      binom(ROWS, k) * pRight ** k * (1 - pRight) ** (ROWS - k)))
     for (let k = 0; k < BINS; k++) {
       const pk = binom(ROWS, k) * pRight ** k * (1 - pRight) ** (ROWS - k)
       const X = cx + (k - ROWS / 2) * pegGap
-      const Y = hy + hh - (pk / pMax) * hh * 0.94
+      const Y = hy + hh - (pk / P_TOP) * hh
       ctx.fillStyle = Q.kinetic
       ctx.beginPath(); ctx.arc(X, Y, 2.4, 0, Math.PI * 2); ctx.fill()
     }
@@ -234,7 +232,7 @@ export default function GaussianaCanvas({ params, running, resetKey }) {
       : []
 
     plot(ctx, { x: gx, y: 38, w: gw, h: h * 0.36 }, {
-      xDomain: [0, ROWS], yDomain: [0, Math.max(pMax, ...norm.map(n => n[1])) * 1.2],
+      xDomain: [0, ROWS], yDomain: [0, P_TOP],
       xTicks: 4, yTicks: 3,
       fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(2),
       xLabel: 'k (desvios à direita)', yLabel: 'P(k)',

@@ -205,7 +205,7 @@ export default function GasesIdeaisCanvas({ params, running, resetKey }) {
     const CAL = (N_MOL * R / 100) / (0.01 * N_PART * 26 * 26 / 300)
     const pMeasKPa = s.pSm * CAL
 
-    const mx = compact ? w - 150 : stageW * 0.78
+    const mx = compact ? w - 150 : stageW - 118
     const my = h * 0.20
 
     panel(ctx, mx - 8, my - 20, 132, 108)
@@ -239,10 +239,10 @@ export default function GasesIdeaisCanvas({ params, running, resetKey }) {
     caption(ctx, 'Isoterma  P = nRT/V', gx, 26, A)
     const iso = []
     for (let v = 10; v <= 100; v += 2) iso.push([v, (N_MOL * R * T) / (v / 1000) / 1000])
-    const pTop = (N_MOL * R * 600) / (10 / 1000) / 1000 * 0.35
+    const pTop = 10      // kPa, fixo: a maior pressão (600 K em 10 L) é 9,98
 
     plot(ctx, { x: gx, y: 36, w: gw, h: h * 0.34 }, {
-      xDomain: [0, 100], yDomain: [0, Math.max(pTop, P_kPa * 1.2)],
+      xDomain: [0, 100], yDomain: [0, pTop],
       xTicks: 4, yTicks: 4,
       fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(0),
       xLabel: 'volume (L)', yLabel: 'P (kPa)',
@@ -266,7 +266,10 @@ export default function GasesIdeaisCanvas({ params, running, resetKey }) {
       const f = 4 * Math.PI * a1 * v * v * Math.exp(-M_MOLAR * v * v / (2 * R * T))
       mb.push([v, f])
     }
-    const fmax = Math.max(...mb.map(m => m[1])) * 1.15
+    // Eixo fixo, no pico da curva mais fria (100 K). A área é sempre 1:
+    // ao aquecer, a curva vai para a direita E fica mais baixa.
+    const vp = Math.sqrt((2 * R * 100) / M_MOLAR)
+    const fmax = (4 / (Math.sqrt(Math.PI) * vp)) * Math.exp(-1) * 1.1
 
     plot(ctx, { x: gx, y: py, w: gw, h: ph }, {
       xDomain: [0, vmax], yDomain: [0, fmax],
@@ -276,7 +279,7 @@ export default function GasesIdeaisCanvas({ params, running, resetKey }) {
       rules: [{ x: vRms, color: hexA(Q.velocity, 0.7), label: 'v_rms' }],
       series: [{ points: mb, color: Q.thermal, width: 1.8, fill: true }],
     })
-    text(ctx, 'aquecer desloca a curva para a direita', gx, h - 16,
+    text(ctx, 'aquecer leva a curva para a direita e a achata', gx, h - 16,
       { size: 8.5, color: C.muted })
   }, [])
 

@@ -75,10 +75,11 @@ export const ARTIGOS = [
     "simulation": {
       "component": "fibonacci",
       "subtitle": "Fibonacci, Espiral Áurea e Filotaxia",
-      "about": "A sequência (cada termo é a soma dos dois anteriores) constrói a espiral áurea a partir de quadrados de lado Fₙ, e a razão Fₙ/Fₙ₋₁ converge para o número de ouro φ ≈ 1,618. No modo filotaxia, as sementes são dispostas com o ângulo de ouro (~137,5°) — o mesmo do girassol —, e você pode variar o ângulo para ver por que só esse valor preenche o disco sem deixar espaços nem sobreposições.",
+      "about": "A sequência (cada termo é a soma dos dois anteriores) constrói a espiral áurea a partir de quadrados de lado Fₙ, e a razão Fₙ/Fₙ₋₁ converge para o número de ouro φ ≈ 1,618. No modo filotaxia, as sementes são dispostas com o ângulo de ouro (~137,5°) — o mesmo do girassol —, e você pode variar o ângulo para ver por que só esse valor preenche o disco sem deixar espaços nem sobreposições. Na espiral, a escala é fixa: cada termo novo aparece maior ao lado dos outros, sem encolhê-los. Quando ela sair da tela, troque a janela.",
       "icon": "spiral",
       "iconColor": "#8c8aa6",
       "controls": [
+        {"id":"janela","type":"select","label":"Janela da espiral","default":0,"options":[{"value":0,"label":"8 termos"},{"value":1,"label":"11 termos"},{"value":2,"label":"14 termos"}]},
         {
           "id": "terms",
           "label": "Número de Termos",
@@ -137,7 +138,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "gaussiana",
       "subtitle": "Tábua de Galton e a Curva Normal",
-      "about": "Bolinhas caem por uma grade de pinos e, a cada colisão, desviam para os lados — a soma de muitos desvios aleatórios independentes é justamente o que o Teorema Central do Limite prevê que forme a curva normal. O histograma real das bolinhas é sobreposto à gaussiana teórica e converge para ela conforme a amostra cresce. Enviese os pinos para ver a média (o pico) deslizar, com média e desvio padrão medidos ao vivo.",
+      "about": "Bolinhas caem por uma grade de pinos e, a cada colisão, desviam para os lados — a soma de muitos desvios aleatórios independentes é justamente o que o Teorema Central do Limite prevê que forme a curva normal. O histograma real das bolinhas é sobreposto à gaussiana teórica e converge para ela conforme a amostra cresce. Enviese os pinos para ver a média (o pico) deslizar, com média e desvio padrão medidos ao vivo. A escala de probabilidade é fixa: com mais viés, a curva desliza e também fica mais estreita e alta.",
       "icon": "spiral",
       "iconColor": "#8c8aa6",
       "controls": [
@@ -145,8 +146,8 @@ export const ARTIGOS = [
           "id": "bias",
           "label": "Viés dos Pinos (0 = esquerda · 100 = direita)",
           "unit": "",
-          "min": 0,
-          "max": 100,
+          "min": 10,
+          "max": 90,
           "default": 50,
           "step": 5
         },
@@ -182,7 +183,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "pitagoras",
       "subtitle": "Pitágoras e a Lei dos Cossenos",
-      "about": "Os quadrados sobre os catetos e a hipotenusa são desenhados com área proporcional, mostrando a² + b² = c² como uma igualdade de áreas. Mas o teorema é só um caso particular: ao girar o ângulo entre os catetos para longe de 90°, a simulação passa a usar a lei dos cossenos c² = a² + b² − 2ab·cos(γ) e mostra o erro que Pitágoras cometeria — zero exatamente aos 90°, crescente para longe dali.",
+      "about": "Os quadrados sobre os catetos e a hipotenusa são desenhados com área proporcional, mostrando a² + b² = c² como uma igualdade de áreas. Mas o teorema é só um caso particular: ao girar o ângulo entre os catetos para longe de 90°, a simulação passa a usar a lei dos cossenos c² = a² + b² − 2ab·cos(γ) e mostra o erro que Pitágoras cometeria — zero exatamente aos 90°, crescente para longe dali. A escala é fixa: aumente um lado e o quadrado dele cresce na tela. Cada quadradinho do fundo mede 20 × 20 unidades.",
       "icon": "spiral",
       "iconColor": "#8c8aa6",
       "presets": [{"label": "Triângulo 3-4-5", "values": {"sideA": 60, "sideB": 80, "angle": 90}}, {"label": "Ângulo agudo", "values": {"angle": 60}}, {"label": "Ângulo obtuso", "values": {"angle": 120}}],
@@ -192,7 +193,7 @@ export const ARTIGOS = [
           "label": "Cateto a",
           "unit": "",
           "min": 20,
-          "max": 150,
+          "max": 120,
           "default": 80,
           "step": 5
         },
@@ -201,7 +202,7 @@ export const ARTIGOS = [
           "label": "Cateto b",
           "unit": "",
           "min": 20,
-          "max": 150,
+          "max": 120,
           "default": 110,
           "step": 5
         },

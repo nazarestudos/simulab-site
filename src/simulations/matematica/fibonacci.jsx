@@ -58,8 +58,12 @@ export default function FibonacciCanvas({ params, running, resetKey }) {
     if (!botanic) {
       // ══ ESPIRAL DE RETÂNGULOS ══════════════════════════════════
       // Retângulos de lado F(k), encaixados girando 90° a cada passo.
-      const used = fib.slice(0, n)
-      const total = used[used.length - 1] + used[used.length - 2]
+      // Escala FIXA: a janela tem o tamanho de uma espiral de 8, 11 ou 14
+      // termos. Um termo novo aparece ao lado, sem encolher os outros.
+      const nWin = [8, 11, 14][p.janela ?? 0] ?? 8
+      const used = [1, 1]
+      while (used.length < Math.max(n, nWin)) used.push(used[used.length - 1] + used[used.length - 2])
+      const total = used[nWin - 1] + used[nWin - 2]
       const k = Math.min(stageW * 0.78, h * 0.76) / total
 
       // Monta a cadeia de retângulos (algoritmo clássico do "gnômon")
@@ -84,10 +88,16 @@ export default function FibonacciCanvas({ params, running, resetKey }) {
       }
 
       // Bounding box para centralizar
-      const minX = Math.min(...rects.map(r => r.x))
-      const maxX = Math.max(...rects.map(r => r.x + r.s))
-      const minY = Math.min(...rects.map(r => r.y))
-      const maxY = Math.max(...rects.map(r => r.y + r.s))
+      const frame = rects.slice(0, nWin)
+      const minX = Math.min(...frame.map(r => r.x))
+      const maxX = Math.max(...frame.map(r => r.x + r.s))
+      const minY = Math.min(...frame.map(r => r.y))
+      const maxY = Math.max(...frame.map(r => r.y + r.s))
+      rects.length = n
+      ctx.save()
+      // espiral maior que a janela: deixa a faixa dos avisos livre
+      const cutY = n > nWin ? 52 : 0
+      ctx.beginPath(); ctx.rect(0, cutY, stageW, h - cutY); ctx.clip()
       const ox = stageW / 2 - ((minX + maxX) / 2) * k
       const oy = h / 2 - ((minY + maxY) / 2) * k
 
@@ -124,7 +134,11 @@ export default function FibonacciCanvas({ params, running, resetKey }) {
       })
       ctx.stroke()
 
-      caption(ctx, 'Espiral de Fibonacci', 16, 24, A)
+      ctx.restore()
+      const hintY = caption(ctx, 'Espiral de Fibonacci', 16, 24, A, stageW - 28)
+      const fit = [8, 11, 14].find(q => n <= q) ?? 14
+      if (n > nWin) caption(ctx, `A espiral saiu da tela: use a janela de ${fit} termos`, 16, hintY + 2, Q.warn, stageW - 28)
+      else if (n < nWin - 4 && fit !== nWin) caption(ctx, `Espiral pequena: a janela de ${fit} termos mostra de perto`, 16, hintY + 2, Q.warn, stageW - 28)
 
     } else {
       // ══ FILOTAXIA — o girassol ═════════════════════════════════

@@ -948,7 +948,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "integral-area",
       "subtitle": "A Integral como Área sob a Curva",
-      "about": "A área verde ao fundo é a integral exata; os retângulos são a tentativa de medi-la somando fatias. O quadradinho branco em cada retângulo mostra em que ponto da curva a altura dele foi lida — troque entre esquerda, ponto médio e direita e veja a diferença: no ponto médio, o que sobra de um lado quase compensa o que falta do outro, e o erro cai muito mais rápido. O primeiro gráfico mostra a soma se aproximando do valor exato conforme n cresce. O segundo é a área acumulada de a até x: a curva verde é a exata, a escada é a soma dos retângulos subindo degrau a degrau. Arraste os limites a e b sobre o eixo.",
+      "about": "A área verde ao fundo é a integral exata; os retângulos são a tentativa de medi-la somando fatias. O quadradinho branco em cada retângulo mostra em que ponto da curva a altura dele foi lida — troque entre esquerda, ponto médio e direita e veja a diferença: no ponto médio, o que sobra de um lado quase compensa o que falta do outro, e o erro cai muito mais rápido. O primeiro gráfico mostra o erro da soma, em %, indo a zero conforme n cresce. O segundo é a área acumulada de a até x: a curva verde é a exata, a escada é a soma dos retângulos subindo degrau a degrau. Arraste os limites a e b sobre o eixo.",
       "icon": "activity",
       "iconColor": "#8c8aa6",
       "presets": [{"label":"Poucos retângulos","values":{"n":4}},{"label":"Muitos retângulos","values":{"n":60}},{"label":"Intervalo simétrico","values":{"a":-3,"b":3,"n":8}}],

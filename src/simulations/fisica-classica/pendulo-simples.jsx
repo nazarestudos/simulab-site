@@ -236,7 +236,7 @@ export default function PenduloSimplesCanvas({ params, running, resetKey }) {
 
     glow(ctx, bx, by, bobR, A, 0.7)
     handle(ctx, bx, by, bobR, s.hover || s.drag, A)
-    if (!s.pulled) caption(ctx, 'puxe o prumo com o mouse e solte', 22, 44, C.dim)
+    if (!s.pulled) caption(ctx, 'puxe o prumo e solte', 22, 44, C.dim)
 
     // ── Energias ──────────────────────────────────────────────────
     // U = m·g·L·(1 − cos θ)   |   K = ½·m·L²·ω²   |   E = U + K (constante)
@@ -245,7 +245,7 @@ export default function PenduloSimplesCanvas({ params, running, resetKey }) {
     const E = MASS * g * L * (1 - Math.cos(s.th0))   // energia total teórica
 
     const bx0 = 22, by0 = h - 108
-    caption(ctx, 'Energia (J)', bx0, by0 - 10)
+    caption(ctx, 'Divisão da energia', bx0, by0 - 10)
     bars(ctx, bx0, by0, 62, 62, [
       { label: 'U', value: U, max: E || 1, color: Q.potential },
       { label: 'K', value: K, max: E || 1, color: Q.kinetic },

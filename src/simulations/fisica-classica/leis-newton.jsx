@@ -32,6 +32,11 @@ const G    = 9.81
 // superfícies secas típicas). É essa diferença que faz o bloco "saltar"
 // ao partir. O slider controla μc; μₑ acompanha por essa razão fixa.
 const MU_RATIO = 1.25
+// Escalas FIXAS, escolhidas pela pessoa
+const FORCES = [100, 250, 500, 1000]      // N — força que mede 88 px
+const ACCELS = [10, 40, 120]         // m/s² — topo do gráfico de aceleração
+const RUN = 6                        // s — a corrida recomeça; a velocidade não cresce sem fim
+const PAUSE = 1.2
 const muK = (p) => p?.friction ?? 0.28
 const muS = (p) => (p?.friction ?? 0.28) * MU_RATIO
 
@@ -42,6 +47,7 @@ export default function LeisNewtonCanvas({ params, running, resetKey }) {
     moving: false,
     t: 0,
     hist: [],
+    prev: [], wait: 0,    // corrida anterior, para comparar
     Wf: 0, Q: 0,          // trabalho da força aplicada e calor dissipado (J)
     m: p?.mass ?? 10,     // massa vigente — muda-la zera a contabilidade de energia
   }), [])
@@ -52,6 +58,16 @@ export default function LeisNewtonCanvas({ params, running, resetKey }) {
     const N = m * G
     const fsMax = muS(p) * N
     const fk    = muK(p) * N
+
+    if (s.t >= RUN) {
+      s.wait += dt
+      if (s.wait < PAUSE) return
+      s.prev = s.hist
+      s.hist = []
+      s.x = 0; s.v = 0; s.a = 0; s.t = 0; s.wait = 0
+      s.moving = false
+      s.Wf = 0; s.Q = 0
+    }
 
     // Trocar a massa no meio da corrida invalida K = ½mv²; reinicia a
     // contabilidade de energia (a posição e a velocidade continuam).
@@ -145,11 +161,12 @@ export default function LeisNewtonCanvas({ params, running, resetKey }) {
     ctx.strokeStyle = hexA(A, 0.75)
     ctx.lineWidth = 1.3
     ctx.strokeRect(bxs - side / 2 + 0.5, byT + 0.5, side, side)
-    text(ctx, `${m} kg`, bxs, byT + side / 2 + 4, { size: 10, weight: 700, color: C.ink, align: 'center' })
+    text(ctx, `${m} kg`, bxs - 6, byT - 6, { size: 10, weight: 700, color: C.ink, align: 'right' })
 
     // ── Diagrama de corpo livre, à escala (px por newton) ─────────
     const cx = bxs, cy = byT + side / 2
-    const fs = clamp(88 / Math.max(F, N, 1), 0.04, 0.85)
+    const fRef = FORCES[p.escala ?? 0] ?? FORCES[0]
+    const fs = 88 / fRef
 
     arrow(ctx, cx, cy, cx, cy + N * fs, { color: hexA(C.ink, 0.30), width: 1.4, label: 'P' })
     arrow(ctx, cx, cy, cx, cy - N * fs, { color: hexA(C.ink, 0.30), width: 1.4, label: 'N' })
@@ -180,11 +197,19 @@ export default function LeisNewtonCanvas({ params, running, resetKey }) {
         20, 56, { size: 9, color: C.muted })
     }
 
+    // aviso: alguma seta grande ou pequena demais para esta escala
+    const fBig = Math.max(F, N)
+    const fBest = FORCES.find(f => fBig <= f * 1.1) ?? FORCES[FORCES.length - 1]
+    if (fBest !== fRef && (fBig > fRef * 1.1 || fBig < fRef * 0.3)) {
+      caption(ctx, `${fBig > fRef ? 'Setas grandes' : 'Setas pequenas'} demais: use a escala de ${fBest} N`,
+        20, s.moving ? 46 : 74, Q.warn, stageW - 32)
+    }
+
     // ── Energia: W_F = K + Q (teorema trabalho–energia) ───────────
     const K = 0.5 * m * s.v * s.v
     const eb0 = 22
     const ebY = h - 96
-    caption(ctx, 'Energia (J)', eb0, ebY - 10, A)
+    caption(ctx, 'Divisão do trabalho W', eb0, ebY - 10, A)
     bars(ctx, eb0, ebY, 78, 60, [
       { label: 'W', value: s.Wf,     max: s.Wf || 1, color: Q.force },
       { label: 'K', value: K,        max: s.Wf || 1, color: Q.kinetic },
@@ -210,29 +235,33 @@ export default function LeisNewtonCanvas({ params, running, resetKey }) {
     // ── v(t) e a(t) ───────────────────────────────────────────────
     const px = stageW + 44
     const pw = w - px - 26
-    const t1 = Math.max(6, s.t)
-    const t0 = Math.max(0, t1 - 6)
-    const vMax = Math.max(1, ...s.hist.map(d => Math.abs(d[1]))) * 1.25
-    const aMax = Math.max(0.5, Math.abs(s.a)) * 1.35
+    // Eixos fixos: só assim a inclinação de v(t) mostra a aceleração. A
+    // linha clara é a corrida anterior.
+    const aTop = ACCELS[p.escalaA ?? 0] ?? ACCELS[0]
+    const vTop = aTop * RUN
+    const aNow = Math.abs(s.a)
+    const aBest = ACCELS.find(v => aNow <= v) ?? ACCELS[ACCELS.length - 1]
+    const aHint = s.moving && aBest !== aTop && (aNow > aTop || aNow < aTop * 0.1)
+      ? `Use a escala de ${aBest} m/s²` : null
 
-    caption(ctx, 'Velocidade', px, 26, A)
+    caption(ctx, aHint ?? 'Velocidade (a cada 6 s, recomeça)', px, 26, aHint ? Q.warn : A, pw)
     plot(ctx, { x: px, y: 36, w: pw, h: h * 0.30 }, {
-      xDomain: [t0, t1], yDomain: [0, vMax],
+      xDomain: [0, RUN], yDomain: [0, vTop],
       xTicks: 3, yTicks: 3,
-      fmtX: v => `${v.toFixed(0)}s`, fmtY: v => v.toFixed(1),
+      fmtX: v => `${v.toFixed(0)}s`, fmtY: v => v.toFixed(0),
       yLabel: 'v (m/s)',
-      series: [{ points: s.hist.map(d => [d[0], d[1]]), color: Q.velocity, width: 1.7, fill: true }],
+      series: [{ points: s.prev.map(d => [d[0], d[1]]), color: C.faint, width: 1.5 }, { points: s.hist.map(d => [d[0], d[1]]), color: Q.velocity, width: 1.7, fill: true }],
     })
 
     const py = h * 0.30 + 86
     caption(ctx, 'Aceleração', px, py - 10, A)
     plot(ctx, { x: px, y: py, w: pw, h: h - py - 52 }, {
-      xDomain: [t0, t1], yDomain: [-aMax * 0.25, aMax],
+      xDomain: [0, RUN], yDomain: [-aTop * 0.25, aTop],
       xTicks: 3, yTicks: 3,
       fmtX: v => `${v.toFixed(0)}s`, fmtY: v => v.toFixed(1),
       xLabel: 'tempo (s)', yLabel: 'a (m/s²)',
       rules: [{ y: 0, color: C.faint }],
-      series: [{ points: s.hist.map(d => [d[0], d[2]]), color: Q.kinetic, width: 1.7 }],
+      series: [{ points: s.prev.map(d => [d[0], d[2]]), color: C.faint, width: 1.5 }, { points: s.hist.map(d => [d[0], d[2]]), color: Q.kinetic, width: 1.7 }],
     })
     legend(ctx, px, h - 14, [{ label: 'a = (F − μc·N) / m', color: Q.kinetic }])
   }, [])

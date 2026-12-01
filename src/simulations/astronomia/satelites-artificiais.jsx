@@ -14,7 +14,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   arrow, glow, plot, legend, hexA, clamp, rng, sci,
 } from '../engine'
 
@@ -27,7 +27,15 @@ const H0   = 200e3
 const BC   = 0.012            // Cᴅ·A/m — coef. balístico típico (m²/kg)
 const KARMAN = 100e3
 
-const SPEEDUP = 90            // segundos simulados por segundo real
+// Campos de visão FIXOS: maior altitude que cabe na tela (km), segundos
+// simulados por segundo real e faixa do gráfico de velocidade (km/s).
+// Antes, acima de ~3 000 km quem encolhia era a Terra.
+const VIEWS = [
+  { km: 700,   rate: 90,  v: [7.5, 7.9], label: '700 km' },
+  { km: 3500,  rate: 90,  v: [6, 8],     label: '3.500 km' },
+  { km: 40000, rate: 900, v: [2.5, 8],   label: '40.000 km' },
+]
+const viewOf = p => VIEWS[p.janela ?? 0] ?? VIEWS[0]
 // A 400 km a queda real é de ~55 m por dia: no ritmo da órbita, levaria
 // horas na tela para aparecer. O arrasto é multiplicado por DECAY, e o
 // tempo de queda dos gráficos é contado na mesma proporção.
@@ -69,9 +77,11 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
     if (s.reentry) return
 
     const dragK = (p.drag ?? 0) / 100
-    const hstep = (dt * SPEEDUP) / 6
+    const { rate } = viewOf(p)
+    const sub = Math.round(rate / 15)             // o passo em tempo simulado não muda
+    const hstep = (dt * rate) / sub
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < sub; i++) {
       const r = Math.hypot(s.x, s.y)
       const alt = r - R_E
       if (alt < KARMAN) { s.reentry = true; return }
@@ -99,7 +109,7 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
 
     const r = Math.hypot(s.x, s.y)
     s.trail.push([s.x, s.y])
-    if (s.trail.length > 900) s.trail.shift()
+    if (s.trail.length > 2400) s.trail.shift()
 
     if (s.hist.length === 0 || s.t - s.hist[s.hist.length - 1][0] > 60) {
       s.hist.push([s.t, (r - R_E) / 1000, Math.hypot(s.vx, s.vy) / 1000])
@@ -121,14 +131,16 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
     const stageW = compact ? w : w * 0.60
     const cx = stageW * 0.5, cy = h * 0.5
 
-    // A escala precisa caber GEO (42 164 km de raio) e ainda mostrar LEO.
-    const rMax = Math.max(r * 1.15, R_E * 1.5)
-    const ppm = Math.min(stageW, h) * 0.44 / rMax
+    const vw = viewOf(p)
+    const ppm = Math.min(stageW, h) * 0.46 / (R_E + vw.km * 1000)
 
     for (const st of s.stars) {
       ctx.fillStyle = hexA('#ffffff', st.a)
       ctx.beginPath(); ctx.arc(st.x * stageW, st.y * h, st.r, 0, Math.PI * 2); ctx.fill()
     }
+
+    ctx.save()
+    ctx.beginPath(); ctx.rect(0, 0, stageW, h); ctx.clip()
 
     // ── Terra ─────────────────────────────────────────────────────
     const Rpx = R_E * ppm
@@ -191,13 +203,20 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
       glow(ctx, sx, sy, 6, Q.danger, 1)
     }
 
+    ctx.restore()
+
     // ── Regime orbital ────────────────────────────────────────────
     const altKm = alt / 1000
     const regime = s.reentry ? { t: 'REENTRADA — abaixo da linha de Kármán', c: Q.danger }
       : altKm < 2000  ? { t: 'LEO — órbita baixa (ISS ≈ 420 km)', c: A }
       : altKm < 35000 ? { t: 'MEO — órbita média (GPS ≈ 20 200 km)', c: Q.field }
       : { t: 'GEO — geoestacionária', c: Q.potential }
-    caption(ctx, regime.t, 16, 24, regime.c)
+    const hintY = caption(ctx, regime.t, 16, 24, regime.c, stageW - 28)
+    const roomy = VIEWS.find(o => altKm <= o.km)
+    if (!s.reentry && roomy && roomy !== vw && (altKm > vw.km || altKm < vw.km * 0.15)) {
+      caption(ctx, altKm > vw.km ? `O satélite está fora da tela: use o campo de ${roomy.label}`
+        : `Órbita baixa: o campo de ${roomy.label} mostra de perto`, 16, hintY + 2, Q.warn, stageW - 28)
+    }
 
     readout(ctx, w - 14, 14, [
       { k: 'h  altitude',  v: `${altKm.toFixed(0)} km`, c: altKm < 200 ? Q.danger : A },
@@ -209,11 +228,11 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
     ], { title: 'v = √(μ⊕/r)', anchor: 'right', accent: A, minWidth: 200 })
 
     if (Math.abs(T - 86164) / 86164 < 0.01 && !s.reentry) {
-      text(ctx, 'período ≈ 1 dia sideral — o satélite parece parado no céu',
-        16, h - 16, { size: 9, weight: 700, color: Q.potential })
+      footnote(ctx, 'período ≈ 1 dia sideral — o satélite parece parado no céu',
+        16, h - 16, stageW - 28, { size: 9, weight: 700, color: Q.potential })
     } else if ((p.drag ?? 0) > 0 && !s.reentry) {
-      text(ctx, 'o arrasto tira energia, e o satélite acelera (queda 20 mil vezes mais rápida)',
-        16, h - 16, { size: 9, color: Q.thermal })
+      footnote(ctx, 'o arrasto tira energia, e o satélite acelera (queda 20 mil vezes mais rápida)',
+        16, h - 16, stageW - 28, { size: 9, color: Q.thermal })
     }
 
     if (compact) return
@@ -229,7 +248,7 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
 
     caption(ctx, 'Altitude', gx, 26, A)
     plot(ctx, { x: gx, y: 36, w: gw, h: h * 0.31 }, {
-      xDomain: [0, days1], yDomain: [0, Math.max(500, s.alt0 * 1.15)],
+      xDomain: [0, days1], yDomain: [0, vw.km],
       xTicks: 3, yTicks: 3,
       fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(0),
       yLabel: 'h (km)',
@@ -238,11 +257,9 @@ export default function SatelitesCanvas({ params, running, resetKey }) {
     })
 
     const py = h * 0.31 + 88
-    const vmin = Math.min(...vd.map(d => d[1]), v / 1000) * 0.995
-    const vmax = Math.max(...vd.map(d => d[1]), v / 1000) * 1.005
     caption(ctx, 'Velocidade', gx, py - 10, Q.velocity)
     plot(ctx, { x: gx, y: py, w: gw, h: h - py - 54 }, {
-      xDomain: [0, days1], yDomain: [vmin, vmax],
+      xDomain: [0, days1], yDomain: vw.v,
       xTicks: 3, yTicks: 3,
       fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(2),
       xLabel: 'tempo de queda (dias)', yLabel: 'v (km/s)',

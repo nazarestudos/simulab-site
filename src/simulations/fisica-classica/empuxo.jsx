@@ -26,6 +26,7 @@ import {
 
 const A  = ACCENT['fisica-classica']
 const G  = 9.8
+const FORCES = [15000, 30000]   // N — topo da escala de forças, escolhido pela pessoa
 const AT = 4.0      // m² — área do tanque (4 m × 1 m de fundo); o cubo tem 1 m²
 const L0 = 1.9      // m  — nível da água sem o bloco
 const TANK_H = 3.3  // m  — altura das paredes
@@ -156,8 +157,9 @@ export default function EmpuxoCanvas({ params, running, resetKey }) {
       }
     }
 
-    // ── Peso e empuxo: o peso mede no máximo 84 px ────────────────
-    const fs = 84 / Math.max(peso, dLiq * G, 1)
+    // ── Peso e empuxo, em escala fixa ─────────────────────────────
+    const fRef = FORCES[p.escala ?? 0] ?? FORCES[0]
+    const fs = 90 / fRef
     const fcy = by + side / 2
     arrow(ctx, cx - 9, fcy, cx - 9, fcy + peso * fs, { color: Q.kinetic, width: 2.6, label: 'P' })
     if (empuxo > 1) arrow(ctx, cx + 9, fcy, cx + 9, fcy - empuxo * fs, { color: Q.potential, width: 2.6, label: 'E' })
@@ -188,8 +190,11 @@ export default function EmpuxoCanvas({ params, running, resetKey }) {
         : atRest
           ? { t: `Flutua com ${(dEq * 100).toFixed(0)}% do volume submerso`, c: Q.potential }
           : { t: 'Balança em torno do equilíbrio até o líquido frear', c: Q.warn }
-    caption(ctx, est.t, 16, 24, est.c)
-    if (!s.moved) caption(ctx, 'Arraste o bloco para cima ou para baixo e solte', 16, h - 14, C.dim)
+    let hintY = caption(ctx, est.t, 16, 24, est.c, stageW - 28)
+    if (Math.max(peso, dLiq * G) > fRef) {
+      hintY = caption(ctx, 'Forças grandes demais: use a escala de 30 kN', 16, hintY + 2, Q.warn, stageW - 28)
+    }
+    if (!s.moved) caption(ctx, 'Arraste o bloco para cima ou para baixo e solte', 16, hintY + 2, C.dim, stageW - 28)
 
     // ── Leituras ──────────────────────────────────────────────────
     readout(ctx, w - 14, 14, [
@@ -226,11 +231,11 @@ export default function EmpuxoCanvas({ params, running, resetKey }) {
     const by0 = h * 0.36 + 104
     if (h - by0 > 96) {
       caption(ctx, 'Flutua se o empuxo máximo passa do peso', gx, by0 - 12, A)
-      const top = Math.max(peso, dLiq * G) * 1.08
+      const top = fRef
       const bar = (y, val, label, color, ghost) => {
         ctx.fillStyle = 'rgba(255,255,255,0.09)'
         ctx.fillRect(gx, y, gw, 14)
-        if (ghost) { ctx.fillStyle = hexA(color, 0.3); ctx.fillRect(gx, y, (ghost / top) * gw, 14) }
+        if (ghost) { ctx.fillStyle = hexA(color, 0.3); ctx.fillRect(gx, y, clamp(ghost / top, 0, 1) * gw, 14) }
         ctx.fillStyle = color
         ctx.fillRect(gx, y, clamp(val / top, 0, 1) * gw, 14)
         text(ctx, label, gx, y + 30, { size: 10, color: C.dim })

@@ -282,7 +282,7 @@ export default function TcpIpCanvas({ params, running, resetKey }) {
 
     const t1 = Math.max(20, s.t)
     const t0 = Math.max(0, t1 - 20)
-    const cMax = Math.max(20, ...s.hist.map(d => d[1])) * 1.2
+    const cMax = 68      // segmentos, fixo: a janela nunca passa de 64
 
     plot(ctx, { x: gx, y: gy, w: gw, h: gh }, {
       xDomain: [t0, t1], yDomain: [0, cMax],

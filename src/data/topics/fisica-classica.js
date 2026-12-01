@@ -127,10 +127,11 @@ export const ARTIGOS = [
     "simulation": {
       "component": "circuito-eletrico",
       "subtitle": "Simulador de Circuito Elétrico",
-      "about": "Circuito com bateria REAL: I = ε/(R + r), onde r é a resistência interna. A tensão nos terminais cai sob carga (Vt = ε − I·r) e a eficiência η = R/(R+r) aparece ao vivo. O resistor aquece por efeito Joule, os elétrons animados marcham do polo − para o + (contra a corrente convencional) e o HUD mostra a velocidade de deriva real, calculada por v_d = I/(n·A·e).",
+      "about": "Circuito com bateria REAL: I = ε/(R + r), onde r é a resistência interna. A tensão nos terminais cai sob carga (Vt = ε − I·r) e a eficiência η = R/(R+r) aparece ao vivo. O resistor aquece por efeito Joule, os elétrons animados marcham do polo − para o + (contra a corrente convencional) e o HUD mostra a velocidade de deriva real, calculada por v_d = I/(n·A·e). Os eixos dos gráficos são fixos em cada escala: mude a resistência e veja a reta da corrente inclinar (a tracejada é a de 100 Ω). Como a corrente pode variar milhares de vezes, você escolhe a escala.",
       "icon": "zap",
       "iconColor": "#06b6d4",
       "controls": [
+        {"id":"escala","type":"select","label":"Corrente máxima nos gráficos","default":1,"options":[{"value":0,"label":"0,5 A"},{"value":1,"label":"5 A"},{"value":2,"label":"50 A"},{"value":3,"label":"250 A"}]},
         {
           "id": "voltage",
           "label": "Força Eletromotriz (ε)",
@@ -244,16 +245,18 @@ export const ARTIGOS = [
     "simulation": {
       "component": "leis-newton",
       "subtitle": "Simulador das Leis de Newton",
-      "about": "Integra a 2ª Lei de Newton distinguindo atrito estático (teto μₑ·N) de atrito cinético (μc·N): por isso o bloco 'salta' ao romper a inércia. O slider de atrito controla μc, e μₑ acompanha 25% acima — reduza o atrito a zero para ver movimento sem dissipação. O diagrama de corpo livre (F, atrito, peso e normal), os gráficos v(t) e a(t) e a repartição de energia W = K + Q são atualizados em tempo real.",
+      "about": "Integra a 2ª Lei de Newton distinguindo atrito estático (teto μₑ·N) de atrito cinético (μc·N): por isso o bloco 'salta' ao romper a inércia. O slider de atrito controla μc, e μₑ acompanha 25% acima — reduza o atrito a zero para ver movimento sem dissipação. O diagrama de corpo livre (F, atrito, peso e normal), os gráficos v(t) e a(t) e a repartição de energia W = K + Q são atualizados em tempo real. As escalas são fixas: com mais força, a seta cresce e a reta de v(t) fica mais inclinada. A corrida recomeça a cada 6 s, e a linha clara nos gráficos mostra a anterior, para você comparar. Se as setas ou os gráficos não couberem, troque a escala.",
       "icon": "zap",
       "iconColor": "#06b6d4",
       "controls": [
+        {"id":"escala","type":"select","label":"Escala das setas de força","default":0,"options":[{"value":0,"label":"100 N"},{"value":1,"label":"250 N"},{"value":2,"label":"500 N"},{"value":3,"label":"1000 N"}]},
+        {"id":"escalaA","type":"select","label":"Escala dos gráficos","default":0,"options":[{"value":0,"label":"10 m/s²"},{"value":1,"label":"40 m/s²"},{"value":2,"label":"120 m/s²"}]},
         {
           "id": "force",
           "label": "Força Aplicada",
           "unit": "N",
           "min": 10,
-          "max": 1000,
+          "max": 600,
           "default": 100,
           "step": 10
         },
@@ -261,8 +264,8 @@ export const ARTIGOS = [
           "id": "mass",
           "label": "Massa do Bloco",
           "unit": "kg",
-          "min": 1,
-          "max": 200,
+          "min": 5,
+          "max": 100,
           "default": 10,
           "step": 1
         },
@@ -345,11 +348,12 @@ export const ARTIGOS = [
     "simulation": {
       "component": "plano-inclinado",
       "subtitle": "Plano Inclinado",
-      "about": "A rampa tem 4 m. O bloco é largado do alto e um cronômetro mede a descida. As setas mostram o peso (P) decomposto em duas partes: a que puxa rampa abaixo (P∥ = mg·sen θ) e a que aperta o bloco contra a rampa, equilibrada pela normal (N). O bloco só desliza quando tan θ passa de μ — as duas barras ao lado são essa balança, e nelas a massa não aparece: um piano e uma moeda escorregam no mesmo ângulo. O gráfico mostra a aceleração em cada inclinação para o atrito escolhido, com o ângulo crítico θc marcado. Arraste o topo da rampa para inclinar.",
+      "about": "A rampa tem 4 m. O bloco é largado do alto e um cronômetro mede a descida. As setas mostram o peso (P) decomposto em duas partes: a que puxa rampa abaixo (P∥ = mg·sen θ) e a que aperta o bloco contra a rampa, equilibrada pela normal (N). O bloco só desliza quando tan θ passa de μ — as duas barras ao lado são essa balança, e nelas a massa não aparece: um piano e uma moeda escorregam no mesmo ângulo. O gráfico mostra a aceleração em cada inclinação para o atrito escolhido, com o ângulo crítico θc marcado. Arraste o topo da rampa para inclinar. As setas têm escala fixa: com mais massa, todas crescem na mesma proporção. É por isso que o ângulo em que o bloco começa a deslizar não muda.",
       "icon": "zap",
       "iconColor": "#8a97a6",
       "presets": [{"label": "Sem atrito", "values": {"atrito": 0}}, {"label": "Pouco atrito", "values": {"atrito": 0.1}}, {"label": "Muito atrito", "values": {"atrito": 0.8}}],
       "controls": [
+        {"id":"escala","type":"select","label":"Escala das setas de força","default":0,"options":[{"value":0,"label":"40 N"},{"value":1,"label":"200 N"}]},
         {
           "id": "angulo",
           "label": "Ângulo da rampa (θ)",
@@ -401,11 +405,12 @@ export const ARTIGOS = [
     "simulation": {
       "component": "movimento-circular",
       "subtitle": "Movimento Circular Uniforme",
-      "about": "A velocidade tem módulo constante, mas muda de direção o tempo todo — e isso é uma aceleração que aponta para o centro: a = v²/r, com força F = m·v²/r. Arraste o corpo para mudar o raio. Depois corte o barbante: sem a força, o corpo não é jogado para fora, ele segue reto pela tangente com a velocidade que tinha (1ª Lei de Newton). Os dois quadradinhos nos eixos são as sombras do giro; o gráfico ao lado mostra que cada uma é um vaivém harmônico, como o de um pêndulo. A curva de baixo é a = v²/r: dobrar a velocidade quadruplica a força.",
+      "about": "A velocidade tem módulo constante, mas muda de direção o tempo todo — e isso é uma aceleração que aponta para o centro: a = v²/r, com força F = m·v²/r. Arraste o corpo para mudar o raio. Depois corte o barbante: sem a força, o corpo não é jogado para fora, ele segue reto pela tangente com a velocidade que tinha (1ª Lei de Newton). Os dois quadradinhos nos eixos são as sombras do giro; o gráfico ao lado mostra que cada uma é um vaivém harmônico, como o de um pêndulo. A curva de baixo é a = v²/r: dobrar a velocidade quadruplica a força. A seta da força e os gráficos têm escala fixa. Se a seta ficar grande ou pequena demais, troque a escala dela.",
       "icon": "orbit",
       "iconColor": "#8a97a6",
       "presets": [{"label": "Volta larga e lenta", "values": {"raio": 5, "velocidade": 3}}, {"label": "Volta curta e rápida", "values": {"raio": 1.5, "velocidade": 9}}, {"label": "Mesma velocidade, metade do raio", "values": {"raio": 1, "velocidade": 6}}],
       "controls": [
+        {"id":"escala","type":"select","label":"Escala da seta de força","default":0,"options":[{"value":0,"label":"40 N"},{"value":1,"label":"200 N"},{"value":2,"label":"1200 N"}]},
         {"id": "solto", "type": "toggle", "label": "Cortar o barbante", "on": 1, "off": 0, "default": 0},
         {
           "id": "raio",

@@ -146,7 +146,7 @@ export const ARTIGOS = [
           "id": "slitDist",
           "label": "Distância entre as Fendas",
           "unit": "",
-          "min": 0,
+          "min": 20,
           "max": 100,
           "default": 50,
           "step": 5
@@ -205,7 +205,7 @@ export const ARTIGOS = [
     "simulation": {
       "component": "atomo-bohr",
       "subtitle": "Níveis de energia e espectro do hidrogênio",
-      "about": "Arraste o elétron para o nível de partida e a ponta da seta para o nível de chegada. A simulação calcula a energia do fóton, o comprimento de onda e mostra onde a linha cai no espectro: se for visível, você vê a cor; se não, ela aparece como ultravioleta ou infravermelho. Troque o átomo para ver as mesmas séries deslocadas pelo fator Z².",
+      "about": "Arraste o elétron para o nível de partida e a ponta da seta para o nível de chegada. A simulação calcula a energia do fóton, o comprimento de onda e mostra onde a linha cai no espectro: se for visível, você vê a cor; se não, ela aparece como ultravioleta ou infravermelho. Troque o átomo para ver as mesmas séries deslocadas pelo fator Z². A escala de energia é logarítmica e igual para os três átomos: do hidrogênio ao lítio, a escada inteira desce, porque o núcleo prende o elétron com mais força.",
       "presets": [
         {
           "label": "H-alfa (3 → 2)",
@@ -479,43 +479,10 @@ export const ARTIGOS = [
     "simulation": {
       "component": "poco-potencial",
       "subtitle": "Partícula num poço de potencial infinito",
-      "about": "Arraste a parede da direita para mudar a largura do poço e escolha o nível. A área cheia é a chance de encontrar a partícula em cada ponto; o tracejado é a onda. Ligue a soma de dois níveis para ver a probabilidade balançar, e compare a chance em cada terço do poço com o palpite clássico de um terço para cada lado.",
-      "presets": [
-        {
-          "label": "Estado fundamental",
-          "values": {
-            "nivel": 1,
-            "superposicao": 0
-          }
-        },
-        {
-          "label": "n = 3",
-          "values": {
-            "nivel": 3,
-            "superposicao": 0
-          }
-        },
-        {
-          "label": "Poço estreito (0,3 nm)",
-          "values": {
-            "largura": 0.3
-          }
-        },
-        {
-          "label": "Poço largo (2 nm)",
-          "values": {
-            "largura": 2
-          }
-        },
-        {
-          "label": "Balanço (níveis 1 + 2)",
-          "values": {
-            "nivel": 1,
-            "superposicao": 1
-          }
-        }
-      ],
+      "about": "Arraste a parede da direita para mudar a largura do poço e escolha o nível. A área cheia é a chance de encontrar a partícula em cada ponto; o tracejado é a onda. Ligue a soma de dois níveis para ver a probabilidade balançar, e compare a chance em cada terço do poço com o palpite clássico de um terço para cada lado. A energia tem escala fixa, em eV: aperte o poço e veja os níveis subirem e se afastarem, porque a energia cresce com 1/L². Se o nível sair da tela, troque a janela; o ritmo da animação muda junto.",
+      "presets": [{"label":"Estado fundamental","values":{"nivel":1,"superposicao":0}},{"label":"n = 3","values":{"nivel":3,"superposicao":0}},{"label":"Poço estreito (0,3 nm)","values":{"largura":0.3,"janela":2}},{"label":"Poço largo (2 nm)","values":{"largura":2,"janela":0}},{"label":"Balanço (níveis 1 + 2)","values":{"nivel":1,"superposicao":1}}],
       "controls": [
+        {"id":"janela","type":"select","label":"Energia no topo da tela","default":1,"options":[{"value":0,"label":"4 eV"},{"value":1,"label":"15 eV"},{"value":2,"label":"160 eV"},{"value":3,"label":"350 eV"}]},
         {
           "id": "nivel",
           "label": "Nível n",
@@ -576,40 +543,10 @@ export const ARTIGOS = [
     "simulation": {
       "component": "oscilador-quantico",
       "subtitle": "Oscilador harmônico quântico",
-      "about": "Arraste a marca do nível para subir ou descer a escada de energia. A curva cheia é a chance de encontrar a partícula em cada posição; a parte destacada está além do ponto de retorno clássico, onde uma massa comum nunca chegaria. Compare com a distribuição clássica tracejada e veja as duas se aproximarem nos níveis altos. No desktop, a escada menor à direita usa eV numa escala fixa: mude o tamanho do degrau e veja os níveis se afastarem.",
-      "presets": [
-        {
-          "label": "Estado fundamental (n = 0)",
-          "values": {
-            "nivel": 0
-          }
-        },
-        {
-          "label": "n = 1",
-          "values": {
-            "nivel": 1
-          }
-        },
-        {
-          "label": "n = 10 (quase clássico)",
-          "values": {
-            "nivel": 10
-          }
-        },
-        {
-          "label": "Vibração do CO (0,27 eV)",
-          "values": {
-            "quantum": 0.27
-          }
-        },
-        {
-          "label": "Vibração do H₂ (0,52 eV)",
-          "values": {
-            "quantum": 0.52
-          }
-        }
-      ],
+      "about": "Arraste a marca do nível para subir ou descer a escada de energia. A curva cheia é a chance de encontrar a partícula em cada posição; a parte destacada está além do ponto de retorno clássico, onde uma massa comum nunca chegaria. Compare com a distribuição clássica tracejada e veja as duas se aproximarem nos níveis altos. As escalas de energia (em eV) e de posição são fixas, e a massa não muda: aumente o degrau e veja os níveis se afastarem, o vale fechar e a onda ficar mais apertada e alta. Se o nível sair da tela, troque a janela.",
+      "presets": [{"label":"Estado fundamental (n = 0)","values":{"nivel":0}},{"label":"n = 1","values":{"nivel":1}},{"label":"n = 10 (quase clássico)","values":{"nivel":10,"quantum":0.27,"janela":1}},{"label":"Vibração do CO (0,27 eV)","values":{"quantum":0.27,"janela":1}},{"label":"Vibração do H₂ (0,52 eV)","values":{"quantum":0.52,"janela":1}}],
       "controls": [
+        {"id":"janela","type":"select","label":"Energia no topo da tela","default":1,"options":[{"value":0,"label":"1 eV"},{"value":1,"label":"3 eV"},{"value":2,"label":"7 eV"}]},
         {
           "id": "nivel",
           "label": "Nível n",
@@ -623,8 +560,8 @@ export const ARTIGOS = [
           "id": "quantum",
           "label": "Tamanho do degrau ħω",
           "unit": "eV",
-          "min": 0.05,
-          "max": 1,
+          "min": 0.1,
+          "max": 0.6,
           "default": 0.27,
           "step": 0.01
         },

@@ -21,7 +21,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, Q, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, Q, ACCENT, clear, text, caption, footnote, readout,
   bars, hexA, clamp, handle,
 } from '../engine'
 
@@ -32,6 +32,11 @@ const H_EVFS = 4.135668     // eV·fs — constante de Planck
 const N_MAX = 6
 const L_MIN = 0.2, L_MAX = 2
 const SAMPLES = 160
+// Energia no topo do palco (eV), escolhida pela pessoa. É FIXA: apertar o
+// poço faz os níveis subirem de verdade, porque Eₙ ∝ 1/L². O relógio da
+// animação também é fixo em cada janela: a onda oscila no ritmo de Eₙ.
+const TOPS = [4, 15, 160, 350]
+const topOf = p => TOPS[p.janela ?? 1] ?? TOPS[1]
 
 const levelE = (n, L) => (E_UNIT * n * n) / (L * L)
 
@@ -52,12 +57,15 @@ const read = p => ({
   wave: (p.onda ?? 1) > 0,
 })
 
-/** Re ψ e |ψ|² (em unidades de 2/L) no ponto u = x/L ∈ [0,1], instante t. */
-function state(u, n, mix, t) {
-  const w1 = 0.5 * n * n            // frequência de exibição ∝ Eₙ
+/**
+ * Re ψ e |ψ|² (em unidades de 2/L) no ponto u = x/L ∈ [0,1], instante t.
+ * rate = frequência de exibição do nível 1 (∝ E₁); a do nível n é n² vezes ela.
+ */
+function state(u, n, mix, t, rate) {
+  const w1 = rate * n * n
   const s1 = Math.sin(n * Math.PI * u)
   if (!mix) return { re: s1 * Math.cos(w1 * t), dens: s1 * s1 }
-  const m = n + 1, w2 = 0.5 * m * m
+  const m = n + 1, w2 = rate * m * m
   const s2 = Math.sin(m * Math.PI * u)
   const re = (s1 * Math.cos(w1 * t) + s2 * Math.cos(w2 * t)) / Math.SQRT2
   const im = -(s1 * Math.sin(w1 * t) + s2 * Math.sin(w2 * t)) / Math.SQRT2
@@ -79,7 +87,10 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
     const E = levelE(n, L), E1 = levelE(1, L)
     const Enext = levelE(n + 1, L)
     const span = base - top - 12
-    const yOf = k => base - ((k * k) / (N_MAX * N_MAX)) * span   // escada n² fiel
+    const eTop = topOf(p)
+    const yOf = k => base - (levelE(k, L) / eTop) * span   // em eV, escala fixa
+    const rate = (20 * E1) / eTop
+    const shown = levelE(mix ? n + 1 : n, L) <= eTop * 1.02
 
     // ── Paredes e fundo do poço ───────────────────────────────────
     ctx.fillStyle = 'rgba(255,255,255,0.05)'
@@ -94,15 +105,25 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
     text(ctx, `L = ${L.toFixed(2)} nm`, (wx0 + wx1) / 2, base + 18, { size: 10, weight: 700, color: C.ink, align: 'center' })
 
     // ── Níveis de energia (escala real: Eₙ ∝ n²) ──────────────────
+    for (const e of [0, eTop / 2, eTop]) {
+      const ye = Math.round(base - (e / eTop) * span) + 0.5
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.setLineDash([])
+      ctx.beginPath(); ctx.moveTo(wx1 + 28, ye); ctx.lineTo(stageW - 48, ye); ctx.stroke()
+      text(ctx, `${String(e).replace('.', ',')} eV`, stageW - 8, base - (e / eTop) * span + 4, { size: 9, color: C.muted, align: 'right' })
+    }
+    let lastY = Infinity
     for (let k = 1; k <= N_MAX; k++) {
+      if (levelE(k, L) > eTop * 1.02) break
       const y = Math.round(yOf(k)) + 0.5
       const on = k === n || (mix && k === n + 1)
+      const room = lastY - y >= 13            // níveis espremidos: pula rótulos
+      if (room) lastY = y
       ctx.strokeStyle = on ? hexA(A, 0.9) : hexA(C.ink, 0.18)
       ctx.lineWidth = on ? 1.6 : 1
       ctx.setLineDash(on ? [] : [3, 4])
       ctx.beginPath(); ctx.moveTo(wx0, y); ctx.lineTo(wx1, y); ctx.stroke()
       ctx.setLineDash([])
-      text(ctx, `n = ${k}`, wx0 - 32, y + 4, { size: 9, weight: on ? 700 : 500, color: on ? A : C.muted, align: 'right' })
+      if (room) text(ctx, `n = ${k}`, wx0 - 32, y + 4, { size: 9, weight: on ? 700 : 500, color: on ? A : C.muted, align: 'right' })
     }
 
     // ── A onda, desenhada sobre o seu nível ───────────────────────
@@ -110,10 +131,13 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
     const amp = clamp(span / 6.5, 26, 50)
 
     // |ψ|²: onde a partícula tem chance de ser encontrada
+    // (com o nível acima do topo da janela, não há onde desenhar)
+    ctx.save()
+    if (!shown) { ctx.beginPath(); ctx.rect(0, 0, 0, 0); ctx.clip() }
     ctx.beginPath(); ctx.moveTo(wx0, y0)
     for (let i = 0; i <= SAMPLES; i++) {
       const u = i / SAMPLES
-      ctx.lineTo(wx0 + u * Lpx, y0 - state(u, n, mix, s.t).dens * amp * (mix ? 0.75 : 1))
+      ctx.lineTo(wx0 + u * Lpx, y0 - state(u, n, mix, s.t, rate).dens * amp * (mix ? 0.75 : 1))
     }
     ctx.lineTo(wx1, y0); ctx.closePath()
     ctx.fillStyle = hexA(A, 0.28); ctx.fill()
@@ -125,7 +149,7 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
       ctx.beginPath()
       for (let i = 0; i <= SAMPLES; i++) {
         const u = i / SAMPLES
-        const y = y0 - state(u, n, mix, s.t).re * amp
+        const y = y0 - state(u, n, mix, s.t, rate).re * amp
         i === 0 ? ctx.moveTo(wx0 + u * Lpx, y) : ctx.lineTo(wx0 + u * Lpx, y)
       }
       ctx.stroke(); ctx.setLineDash([])
@@ -139,13 +163,23 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
       }
     }
 
+    ctx.restore()
+
     // alça na parede direita
     handle(ctx, wx1, (top + base) / 2, 8, s.hover || s.drag, C.ink)
 
-    caption(ctx, mix ? `soma dos níveis ${n} e ${n + 1}: a probabilidade balança`
-                     : `estado n = ${n}: ${n} ventre${n > 1 ? 's' : ''}, ${n - 1} nó${n - 1 === 1 ? '' : 's'}`, 16, 24, A)
-    if (!s.moved) caption(ctx, 'arraste a parede da direita para apertar ou alargar o poço', 16, 44, C.dim)
-    text(ctx, 'área cheia: chance de encontrar a partícula   ·   tracejado: a onda ψ', 16, h - 14, { size: 8.5, color: C.muted })
+    let hintY = caption(ctx, mix ? `soma dos níveis ${n} e ${n + 1}: a probabilidade balança`
+                     : `estado n = ${n}: ${n} ventre${n > 1 ? 's' : ''}, ${n - 1} nó${n - 1 === 1 ? '' : 's'}`, 16, 24, A, stageW - 28)
+    const need = levelE(mix ? n + 1 : n, L)
+    const best = TOPS.find(e => need <= e * 1.02) ?? TOPS[TOPS.length - 1]
+    if (!shown) {
+      hintY = caption(ctx, `nível fora da tela: use a janela de ${best} eV`, 16, hintY + 2, Q.warn, stageW - 28)
+    } else if (levelE(N_MAX, L) < eTop * 0.2) {
+      const tight = TOPS.find(e => levelE(N_MAX, L) <= e * 1.02)
+      hintY = caption(ctx, `níveis espremidos: use a janela de ${tight} eV`, 16, hintY + 2, Q.warn, stageW - 28)
+    }
+    if (!s.moved) caption(ctx, 'arraste a parede da direita para apertar ou alargar o poço', 16, hintY + 2, C.dim, stageW - 28)
+    footnote(ctx, 'área cheia: chance de achar a partícula (altura fora de escala) · tracejado: a onda ψ', 16, h - 14, stageW - 28)
 
     // ── Leituras ──────────────────────────────────────────────────
     const dE = Enext - E
@@ -172,7 +206,7 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
     let total = 0
     for (let i = 0; i < 300; i++) {
       const u = (i + 0.5) / 300
-      const d = state(u, n, mix, s.t).dens
+      const d = state(u, n, mix, s.t, rate).dens
       thirds[Math.min(2, Math.floor(u * 3))] += d
       total += d
     }

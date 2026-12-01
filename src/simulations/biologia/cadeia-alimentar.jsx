@@ -28,6 +28,7 @@ import {
 
 const A = ACCENT['biologia']
 
+const POPS = [200, 400, 800]     // topo dos gráficos, escolhido pela pessoa
 const PREY = '#7ea88f'
 const PRED = '#a67e93'
 
@@ -175,13 +176,18 @@ export default function CadeiaAlimentarCanvas({ params, running, resetKey }) {
     const gx = stageW + 48
     const gw = (w - gx - 26) * 0.56
     const gy = h * 0.14
-    const gh = h - gy - 58
+    const gh = h - gy - 78
 
     const t1 = Math.max(30, s.t)
     const t0 = Math.max(0, t1 - 30)
-    const yMax = Math.max(...s.hist.map(d => Math.max(d[1], d[2])), 60) * 1.15
+    // Eixo fixo: só assim dá para ver o ciclo mudar de tamanho.
+    const yMax = POPS[p.escala ?? 0] ?? POPS[0]
+    let popMax = 0
+    for (const d of s.hist) popMax = Math.max(popMax, d[1], d[2])
+    const best = POPS.find(v => popMax <= v) ?? POPS[POPS.length - 1]
+    const hint = best !== yMax && (popMax > yMax || (s.t > 20 && popMax < yMax * 0.3)) ? `Use a escala de ${best}` : null
 
-    caption(ctx, 'Populações no tempo', gx, gy - 12, A)
+    caption(ctx, hint ?? 'Populações no tempo', gx, gy - 12, hint ? Q.warn : A, gw)
     plot(ctx, { x: gx, y: gy, w: gw, h: gh }, {
       xDomain: [t0, t1], yDomain: [0, yMax],
       xTicks: 3, yTicks: 4,
@@ -211,7 +217,7 @@ export default function CadeiaAlimentarCanvas({ params, running, resetKey }) {
 
     caption(ctx, 'Retrato de fase', px, gy - 12, Q.warn)
     plot(ctx, { x: px, y: gy, w: pw, h: gh }, {
-      xDomain: [0, yMax], yDomain: [0, yMax * 0.6],
+      xDomain: [0, yMax], yDomain: [0, yMax * 0.75],
       xTicks: 3, yTicks: 3,
       fmtX: q => q.toFixed(0), fmtY: q => q.toFixed(0),
       xLabel: 'presas', yLabel: 'predadores',

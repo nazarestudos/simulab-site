@@ -25,7 +25,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
-  SimCanvas, C, ACCENT, clear, text, caption, readout,
+  SimCanvas, C, ACCENT, clear, text, caption, footnote, readout,
   arrow, glow, hexA, clamp, handle, wavelengthColor,
 } from '../engine'
 
@@ -46,16 +46,19 @@ const lineNm = (hi, lo, Z) => HC / (RY * Z * Z * (1 / (lo * lo) - 1 / (hi * hi))
 const ease = u => u * u * (3 - 2 * u)
 
 /** Geometria do diagrama — a mesma para desenhar e para o ponteiro. */
-function geom(view) {
+// Escala logarítmica FIXA de energia, do nível mais fraco (H, n = 6) ao
+// mais forte (Li²⁺, n = 1). Trocar de átomo desloca a escada inteira: com
+// Z maior, o elétron fica mais preso.
+const E_LO = RY / (N_MAX * N_MAX), E_HI = RY * 9
+
+function geom(view, Z) {
   const { w, h } = view
   const compact = w < 700
   const stageW = compact ? w : w * 0.54
   const top = h * 0.16, bottom = h * 0.82
   const x0 = 64, x1 = stageW - 84
   const xa = x0 + (x1 - x0) * 0.42          // coluna do elétron
-  // n = 1 embaixo; cada degrau acima é 60 % do anterior, de modo que os
-  // níveis se aproximam do zero (no topo) sem se empilharem
-  const Y = n => bottom - (bottom - top) * (1 - Math.pow(0.6, n - 1))
+  const Y = n => top + 20 + (bottom - top - 20) * (Math.log(-energy(n, Z) / E_LO) / Math.log(E_HI / E_LO))
   return { compact, stageW, top, bottom, x0, x1, xa, Y }
 }
 
@@ -72,8 +75,8 @@ export default function AtomoBohrCanvas({ params, running, resetKey }) {
   const render = useCallback((ctx, s, p, view) => {
     const { w, h } = view
     clear(ctx, view)
-    const { compact, stageW, top, x0, x1, xa, Y } = geom(view)
     const { ni, nf, Z } = readLevels(p)
+    const { compact, stageW, top, x0, x1, xa, Y } = geom(view, Z)
 
     const Ei = energy(ni, Z), Ef = energy(nf, Z)
     const dE = Math.abs(Ei - Ef)
@@ -145,8 +148,8 @@ export default function AtomoBohrCanvas({ params, running, resetKey }) {
       : emits ? `emissão: o elétron cai de n = ${ni} para n = ${nf}`
               : `absorção: o elétron sobe de n = ${ni} para n = ${nf}`, 16, 24, ni === nf ? C.muted : lineCol)
     if (!s.moved) caption(ctx, 'arraste o elétron ou a ponta da seta para outro nível', 16, 44, C.dim)
-    text(ctx, 'níveis espaçados fora de escala, para caberem; as energias ao lado são as reais',
-      16, h - 14, { size: 8.5, color: C.muted })
+    footnote(ctx, 'energia em escala logarítmica, a mesma para os três átomos (0 eV fica fora da escala)',
+      16, h - 14, stageW - 28)
 
     // ── Leituras ──────────────────────────────────────────────────
     readout(ctx, w - 14, 14, [
@@ -233,8 +236,8 @@ export default function AtomoBohrCanvas({ params, running, resetKey }) {
   // seguem o ponteiro e grudam no nível mais próximo.
   const onPointer = useCallback((kind, pt, s, p, view) => {
     if (!s) return null
-    const { xa, Y } = geom(view)
-    const { ni, nf } = readLevels(p)
+    const { ni, nf, Z } = readLevels(p)
+    const { xa, Y } = geom(view, Z)
     const near = (x, y) => Math.hypot(pt.x - x, pt.y - y) < 24
     const over = near(xa, Y(ni)) ? 'i' : (ni !== nf && near(xa + 38, Y(nf))) ? 'f' : null
 

@@ -148,7 +148,7 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
     text(ctx, 'por vez', gunX - 2, cy - 8 - 2, { size: 8, color: C.muted, align: 'center' })
 
     // ══ BARREIRA COM AS DUAS FENDAS ══════════════════════════════
-    const sep = clamp(slit * 0.32, 10, 44)
+    const sep = slit * 0.44              // proporcional a d, sem teto nem piso
     const slitH = 11
     ctx.fillStyle = hexA(C.ink, 0.22)
     // partes cheias da barreira

@@ -60,36 +60,43 @@ function outside(n) {
 }
 const OUTSIDE = Array.from({ length: N_MAX + 1 }, (_, n) => outside(n))
 
-// O enquadramento acompanha o nível: mostra dele até uns dois degraus
-// acima, para o estado fundamental não ficar espremido no fundo.
-function geom(view, nRef) {
+// Escalas FIXAS: energia em eV (a janela é escolhida pela pessoa) e
+// posição. A massa é a mesma para qualquer ħω, então uma mola mais dura
+// faz duas coisas na tela: separa os degraus e aperta a onda, porque
+// x₀ = √(ħ/mω). A unidade de posição é o x₀ de ħω = 0,27 eV.
+const TOPS = [1, 3, 7]          // eV no topo do palco
+const Q_REF = 0.27              // eV
+const X_HALF = 8                // meia-largura do palco, nessa unidade
+const readQuantum = p => clamp(p.quantum ?? Q_REF, 0.1, 0.6)
+
+function geom(view, p) {
   const { w, h } = view
   const compact = w < 700
   const stageW = compact ? w : w * 0.62
   const cx = stageW / 2
-  const nView = Math.max(5, nRef + 2.2)            // quanta visíveis na vertical
-  const xiView = Math.sqrt(2 * nView) + 0.9        // meia-largura visível, em x₀
+  const quantum = readQuantum(p)
+  const eTop = TOPS[p.janela ?? 1] ?? TOPS[1]
+  const x0u = Math.sqrt(Q_REF / quantum)           // x₀ desta mola, na unidade fixa
+  const nView = eTop / quantum                     // quanta visíveis na vertical
+  const xiView = X_HALF / x0u                      // meia-largura visível, em x₀
   const pxPerXi = (stageW - 50) / (2 * xiView)
-  const base = h * 0.84, top = h * 0.13
+  const base = h * 0.84, top = h * 0.20
   const eu = (base - top) / nView                  // px por quantum ħω
-  return { compact, stageW, cx, pxPerXi, base, top, eu, nView, xiView }
+  return { compact, stageW, cx, pxPerXi, base, top, eu, nView, xiView, eTop, x0u, quantum }
 }
 
 const readN = p => clamp(Math.round(p.nivel ?? 0), 0, N_MAX)
 
 export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
-  const setup = useCallback(() => ({ drag: false, hover: false, moved: false, viewN: 0 }), [])
+  const setup = useCallback(() => ({ drag: false, hover: false, moved: false }), [])
   const step = useCallback(() => {}, [])
 
   const render = useCallback((ctx, s, p, view) => {
     const { w, h } = view
     clear(ctx, view)
     const n = readN(p)
-    // durante o arraste o enquadramento fica congelado (senão a escala
-    // mudaria debaixo do ponteiro)
-    const { compact, stageW, cx, pxPerXi, base, top, eu, nView, xiView } = geom(view, s.drag ? s.viewN : n)
+    const { compact, stageW, cx, pxPerXi, base, eu, nView, xiView, eTop, x0u, quantum } = geom(view, p)
     const XI_MAX = xiView
-    const quantum = p.quantum ?? 0.27                 // ħω, em eV
     const showPsi = (p.psi ?? 0) > 0
     const showClassic = (p.classico ?? 1) > 0
 
@@ -97,6 +104,16 @@ export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
     const Y = e => base - e * eu                      // e em unidades de ħω
     const amp = Math.sqrt(2 * n + 1)                  // ponto de retorno clássico, em x₀
     const yN = Y(n + 0.5)
+
+    // eixo de energia: os mesmos eV para qualquer mola
+    for (const e of [0, eTop / 2, eTop]) {
+      const y = Math.round(Y(e / quantum)) + 0.5
+      ctx.strokeStyle = C.grid; ctx.lineWidth = 1
+      ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(stageW - 8, y); ctx.stroke()
+      text(ctx, `${String(e).replace('.', ',')} eV`, 10, y - 5, { size: 9, color: C.muted })
+    }
+    ctx.save()
+    ctx.beginPath(); ctx.rect(0, 0, stageW, h); ctx.clip()
 
     // ── Potencial V = ½·ξ² (em unidades de ħω) ────────────────────
     ctx.strokeStyle = hexA(C.ink, 0.55); ctx.lineWidth = 1.6
@@ -122,8 +139,9 @@ export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
     }
 
     // ── |ψₙ|² (ou ψₙ), sobre o nível atual ────────────────────────
-    // altura mínima em px: nos níveis altos o degrau fica pequeno, a curva não
-    const dScale = Math.max(eu * (showPsi ? 1.1 : 1.6), showPsi ? 60 : 95)
+    // altura em escala fixa: a área sob |ψ|² é sempre a mesma, então uma
+    // onda mais apertada fica mais alta
+    const dScale = showPsi ? 60 / Math.sqrt(x0u) : 95 / x0u
     const curve = []
     for (let i = 0; i <= 320; i++) {
       const xi = -XI_MAX + (i / 320) * 2 * XI_MAX
@@ -171,16 +189,22 @@ export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
       ctx.beginPath(); ctx.moveTo(X(side * amp), yN + 6); ctx.lineTo(X(side * amp), yN - dScale * 0.6); ctx.stroke()
       ctx.setLineDash([])
     }
+    ctx.restore()
     handle(ctx, X(amp), yN, 7, s.hover || s.drag, A)
     text(ctx, `n = ${n}`, X(amp) + 16, yN + 4, { size: 10, weight: 700, color: A })
 
-    caption(ctx, n === 0 ? 'estado fundamental: mesmo no nível mais baixo ela não fica parada'
+    let hintY = caption(ctx, n === 0 ? 'estado fundamental: mesmo no nível mais baixo ela não fica parada'
       : n >= 7 ? 'n alto: a probabilidade se acumula nas pontas, como no caso clássico'
-      : `nível ${n}: ${n} nó${n === 1 ? '' : 's'}, energia ${(n + 0.5).toFixed(1)} ħω`, 16, 24, A)
-    if (!s.moved) caption(ctx, 'arraste a marca do nível para subir ou descer a escada', 16, 44, C.dim)
+      : `nível ${n}: ${n} nó${n === 1 ? '' : 's'}, energia ${(n + 0.5).toFixed(1)} ħω`, 16, 24, A, stageW - 28)
+    const En = quantum * (n + 0.5)
+    const bigger = TOPS.find(e => En <= e * 0.98)
+    if (En > eTop * 0.98 && bigger) {
+      hintY = caption(ctx, `nível fora da tela: use a janela de ${bigger} eV`, 16, hintY + 2, Q.warn, stageW - 28)
+    }
+    if (!s.moved) caption(ctx, 'arraste a marca do nível para subir ou descer a escada', 16, hintY + 2, C.dim, stageW - 28)
     legend(ctx, 16, h - 14, [
       { label: showPsi ? 'ψ (a onda)' : '|ψ|² quântico', color: A },
-      ...(showPsi ? [] : [{ label: 'além do ponto de retorno', color: Q.negative }]),
+      ...(showPsi ? [] : [{ label: compact ? 'além do retorno' : 'além do ponto de retorno', color: Q.negative }]),
       ...(showClassic && !showPsi ? [{ label: 'clássico', color: Q.warn }] : []),
     ])
 
@@ -213,28 +237,9 @@ export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
       series: [{ points: OUTSIDE.map((v, k) => [k, v]), color: hexA(Q.negative, 0.9), width: 1.8 }],
       markers: [{ x: n, y: OUTSIDE[n], color: C.ink, r: 4 }],
     })
-
-    // ══ A escada em eV, numa escala que não muda ═════════════════
-    // O palco usa ħω como unidade, então lá o degrau tem sempre o mesmo
-    // tamanho. É aqui que se vê o efeito do controle "tamanho do degrau".
-    const E_TOP = 2                                   // eV
-    const ey = py + ph + 66, eh = h - ey - 18
-    if (eh > 40) {
-      const En = quantum * (n + 0.5)
-      const Ye = e => ey + eh - (e / E_TOP) * eh
-      caption(ctx, En > E_TOP ? `nível ${n} acima do topo: ${En.toFixed(1).replace('.', ',')} eV` : 'a escada em eV (escala fixa)',
-        px, ey - 14, En > E_TOP ? Q.warn : A, pw)
-      ctx.strokeStyle = C.line; ctx.lineWidth = 1
-      ctx.beginPath(); ctx.moveTo(px + 0.5, ey); ctx.lineTo(px + 0.5, ey + eh); ctx.stroke()
-      for (const e of [0, 1, 2]) text(ctx, `${e} eV`, px - 6, Ye(e) + 4, { size: 9, color: C.muted, align: 'right' })
-      for (let k = 0; k <= N_MAX; k++) {
-        const e = quantum * (k + 0.5)
-        if (e > E_TOP) break
-        const y = Math.round(Ye(e)) + 0.5
-        ctx.strokeStyle = k === n ? A : hexA(C.ink, 0.4)
-        ctx.lineWidth = k === n ? 2.6 : 1
-        ctx.beginPath(); ctx.moveTo(px + 6, y); ctx.lineTo(px + pw, y); ctx.stroke()
-      }
+    let ny = py + ph + 48
+    for (const line of ['Quanto mais alto o nível, menos', 'a onda vaza e mais ela se parece', 'com uma massa numa mola comum.']) {
+      text(ctx, line, px, ny, { size: 9, color: C.muted }); ny += 14
     }
   }, [])
 
@@ -242,11 +247,11 @@ export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
   const onPointer = useCallback((kind, pt, s, p, view) => {
     if (!s) return null
     const n = readN(p)
-    const { cx, pxPerXi, base, eu } = geom(view, s.drag ? s.viewN : n)
+    const { cx, pxPerXi, base, eu } = geom(view, p)
     const hx = cx + Math.sqrt(2 * n + 1) * pxPerXi, hy = base - (n + 0.5) * eu
     const over = Math.hypot(pt.x - hx, pt.y - hy) < 24
 
-    if (kind === 'down') { s.drag = over; s.viewN = n }   // congela o enquadramento atual
+    if (kind === 'down') s.drag = over
     if (kind === 'up') s.drag = false
     if (s.drag) {
       view.setParams?.({ nivel: clamp(Math.round((base - pt.y) / eu - 0.5), 0, N_MAX) })

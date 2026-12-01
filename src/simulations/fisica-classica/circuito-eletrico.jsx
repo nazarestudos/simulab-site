@@ -29,6 +29,7 @@ import {
 const A = ACCENT['fisica-classica']
 
 // Constantes do condutor: cobre, fio de 1,5 mm² (padrão residencial)
+const AMPS  = [0.5, 5, 50, 250]   // A — topo do gráfico, escolhido pela pessoa
 const N_CU  = 8.5e28    // portadores por m³
 const AREA  = 1.5e-6    // m²
 const E_CHG = 1.602e-19 // C
@@ -125,11 +126,11 @@ export default function CircuitoEletricoCanvas({ params, running, resetKey }) {
     ctx.beginPath(); ctx.moveTo(L, bY + 2); ctx.lineTo(L, B); ctx.stroke()
     text(ctx, '+', L - 22, bY - 10, { size: 13, weight: 700, color: Q.positive })
     text(ctx, '−', L - 22, bY + 12, { size: 13, weight: 700, color: Q.negative })
-    text(ctx, `ε ${V.toFixed(0)} V`, L - 16, bY + 34, { size: 10, weight: 700, color: C.ink, align: 'center' })
+    text(ctx, `ε ${V.toFixed(0)} V`, L + 20, bY - 8, { size: 10, weight: 700, color: C.ink })
     // A tensão que sobra nos terminais depois da queda I·r na própria bateria
-    text(ctx, `Vt ${Vt.toFixed(1)} V`, L - 16, bY + 48,
-      { size: 9, weight: 700, color: Vt < V * 0.9 ? Q.warn : C.dim, align: 'center' })
-    if (r > 0) text(ctx, `r ${r.toFixed(1)} Ω`, L - 16, bY + 61, { size: 8.5, color: C.muted, align: 'center' })
+    text(ctx, `Vt ${Vt.toFixed(1)} V`, L + 20, bY + 6,
+      { size: 9, weight: 700, color: Vt < V * 0.9 ? Q.warn : C.dim })
+    if (r > 0) text(ctx, `r ${r.toFixed(1)} Ω`, L + 20, bY + 19, { size: 8.5, color: C.muted })
 
     // ── Resistor (lado direito) — zigue-zague clássico ────────────
     const rY0 = bY - 30, rY1 = bY + 30
@@ -210,17 +211,20 @@ export default function CircuitoEletricoCanvas({ params, running, resetKey }) {
     // ── I × ε: reta de inclinação 1/(R+r) ─────────────────────────
     const px = stageW + 44
     const pw = w - px - 26
-    const iMax = Math.max(0.05, 220 / (R + r))
+    const iMax = AMPS[p.escala ?? 1] ?? AMPS[1]
+    const iEnd = 220 / (R + r)                 // corrente no fim da reta
+    const best = AMPS.find(v => iEnd <= v) ?? AMPS[AMPS.length - 1]
+    const hint = best !== iMax && (I > iMax || iEnd < iMax * 0.1)
+      ? `Use a escala de ${String(best).replace('.', ',')} A` : null
 
-    caption(ctx, 'Curva característica  I × ε', px, 26, A)
+    caption(ctx, hint ?? 'Curva característica  I × ε', px, 26, hint ? Q.warn : A, pw)
     plot(ctx, { x: px, y: 36, w: pw, h: h * 0.32 }, {
       xDomain: [0, 220], yDomain: [0, iMax],
       xTicks: 4, yTicks: 4,
       fmtX: v => v.toFixed(0), fmtY: v => v < 1 ? v.toFixed(2) : v.toFixed(1),
       xLabel: 'fem ε (V)', yLabel: 'corrente (A)',
       series: [
-        // a resistência varia 1000×, então o eixo se ajusta; a reta fixa de
-        // 100 Ω serve de comparação para ver a inclinação mudar
+        // reta de 100 Ω, para comparar a inclinação
         { points: [[0, 0], [220, 2.2]], color: C.muted, width: 1.5, dash: [4, 4] },
         { points: [[0, 0], [220, 220 / (R + r)]], color: hexA(A, 0.85), width: 1.8 },
       ],
@@ -231,7 +235,7 @@ export default function CircuitoEletricoCanvas({ params, running, resetKey }) {
 
     // ── Potência útil × fem: P = ε²·R/(R+r)² ──────────────────────
     const py = h * 0.32 + 90
-    const pMax = Math.max(1, 220 * 220 * R / ((R + r) * (R + r)))
+    const pMax = iMax * 220
     const curve = []
     for (let v = 0; v <= 220; v += 4) curve.push([v, v * v * R / ((R + r) * (R + r))])
 
