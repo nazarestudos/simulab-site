@@ -90,7 +90,7 @@ export default function AtomoBohrCanvas({ params, running, resetKey }) {
     ctx.setLineDash([4, 4]); ctx.strokeStyle = C.faint; ctx.lineWidth = 1
     ctx.beginPath(); ctx.moveTo(x0, top + 0.5); ctx.lineTo(x1, top + 0.5); ctx.stroke()
     ctx.setLineDash([])
-    text(ctx, '0 eV — elétron livre', x1 + 8, top + 4, { size: 9, color: C.muted })
+    text(ctx, compact ? '0 eV (livre)' : '0 eV — elétron livre', x1 + 8, top + 4, { size: 9, color: C.muted })
 
     for (let n = 1; n <= N_MAX; n++) {
       const y = Math.round(Y(n)) + 0.5

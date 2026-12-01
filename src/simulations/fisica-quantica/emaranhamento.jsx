@@ -129,7 +129,7 @@ export default function EmaranhamentoCanvas({ params, running, resetKey }) {
     const S_QM = 2 * Math.sqrt(2)
     const violated = S > 2 && s.n > 200
 
-    const compact = w < 760
+    const compact = w < 720
     const stageW = compact ? w : w * 0.50
 
     // ══ FONTE E OS DOIS DETECTORES ═══════════════════════════════
@@ -284,8 +284,8 @@ export default function EmaranhamentoCanvas({ params, running, resetKey }) {
     text(ctx, 'melhor modelo local possível', gx + 15, ty, { size: 8.5, color: C.dim })
 
     // ══ CONVERGÊNCIA DE S ════════════════════════════════════════
-    const py = h * 0.34 + 96
-    const ph = h - py - 66
+    const py = h * 0.34 + 110
+    const ph = h - py - 74
 
     caption(ctx, 'S conforme os pares acumulam', gx, py - 10, C.muted)
     plot(ctx, { x: gx, y: py, w: gw, h: ph }, {

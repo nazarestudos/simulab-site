@@ -123,7 +123,7 @@ export default function CriptografiaCanvas({ params, running, resetKey }) {
     const best = attacks[0]
     const broken = best.k === shift
 
-    const compact = w < 760
+    const compact = w < 720
     const colW = compact ? w - 36 : (w - 60) / 2
     const lx = 20
     const rx = compact ? 20 : lx + colW + 24

@@ -44,7 +44,7 @@ function geom(view) {
   const { w, h } = view
   const compact = w < 640
   const stageW = compact ? w : w * 0.56
-  const floorY = h - 42
+  const floorY = h - 78
   const ppm = Math.min((stageW - 96) / 4, (floorY - 40) / TANK_H)
   const tankX = (stageW - 4 * ppm) / 2 + 8
   return { compact, stageW, floorY, ppm, tankX, cx: tankX + 2 * ppm }
@@ -141,7 +141,8 @@ export default function EmpuxoCanvas({ params, running, resetKey }) {
       ctx.moveTo(rx, Y(level)); ctx.lineTo(rx + 6, Y(level))
       ctx.moveTo(rx + 3, Y(L0)); ctx.lineTo(rx + 3, Y(level))
       ctx.stroke()
-      text(ctx, `+${(rise * 100).toFixed(0)} cm`, rx + 10, Y(L0 + rise / 2) + 4, { size: 10, weight: 700, color: liq })
+      text(ctx, `+${(rise * 100).toFixed(0)} cm`, compact ? rx - 14 : rx + 10, compact ? Y(level) - 6 : Y(L0 + rise / 2) + 4,
+        { size: 10, weight: 700, color: liq, align: compact ? 'right' : 'left' })
     }
     text(ctx, 'nível sem o bloco', tankX + 6, Y(L0) + 14, { size: 9, color: C.muted })
 

@@ -102,7 +102,7 @@ export default function SchrodingerCatCanvas({ params, running, resetKey }) {
     const alpha = Math.sqrt(pIntact)
     const beta = Math.sqrt(pDecay)
 
-    const compact = w < 760
+    const compact = w < 720
     const stageW = compact ? w : w * 0.52
 
     // ══ CAIXA ════════════════════════════════════════════════════
@@ -290,8 +290,8 @@ export default function SchrodingerCatCanvas({ params, running, resetKey }) {
     })
 
     // ══ HISTOGRAMA DOS ENSAIOS ═══════════════════════════════════
-    let ty = h * 0.32 + 78
-    caption(ctx, 'Resultados acumulados', gx, ty - 12, C.muted)
+    let ty = h * 0.32 + 92
+    caption(ctx, 'Resultados acumulados', gx, ty - 26, C.muted)
 
     const hw = gw
     const dead = s.trials > 0 ? s.deadCount / s.trials : 0

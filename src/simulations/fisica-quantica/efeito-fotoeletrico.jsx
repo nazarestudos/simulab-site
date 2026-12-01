@@ -137,7 +137,7 @@ export default function FotoeletricoCanvas({ params, running, resetKey }) {
     const vMax = emits ? Math.sqrt(2 * Kmax * 1.602e-19 / 9.109e-31) : 0
     const stopV = Math.max(0, Kmax)     // tensão de corte (V) = Kmax/e
 
-    const compact = w < 760
+    const compact = w < 720
     const stageW = compact ? w : w * 0.48
 
     // ══ APARATO ══════════════════════════════════════════════════
@@ -261,12 +261,12 @@ export default function FotoeletricoCanvas({ params, running, resetKey }) {
       ],
       markers: [{ x: f / 1e14, y: Kmax, color: emits ? Q.potential : Q.danger, r: 4.5 }],
     })
-    text(ctx, `inclinação = h = 4,136e−15 eV·s  ·  intercepto = −φ`, gx, h * 0.32 + 58,
+    text(ctx, `inclinação = h = 4,136e−15 eV·s  ·  intercepto = −φ`, gx, h * 0.32 + 80,
       { size: 8.5, color: C.muted })
 
     // ══ CORRENTE × INTENSIDADE ═══════════════════════════════════
-    const py = h * 0.32 + 92
-    const ph = h - py - 68
+    const py = h * 0.32 + 112
+    const ph = h - py - 80
 
     caption(ctx, 'A intensidade muda a CORRENTE, não a energia', gx, py - 10, Q.field)
 
@@ -292,7 +292,7 @@ export default function FotoeletricoCanvas({ params, running, resetKey }) {
       ],
     })
 
-    let ty = h - 46
+    let ty = h - 36
     ctx.fillStyle = Q.field
     ctx.fillRect(gx, ty - 5, 9, 2.5)
     text(ctx, 'corrente (nº de elétrons) — SOBE', gx + 15, ty, { size: 8.5, color: C.dim })

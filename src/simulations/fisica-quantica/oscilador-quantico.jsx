@@ -191,7 +191,7 @@ export default function OsciladorQuanticoCanvas({ params, running, resetKey }) {
     }
     ctx.restore()
     handle(ctx, X(amp), yN, 7, s.hover || s.drag, A)
-    text(ctx, `n = ${n}`, X(amp) + 16, yN + 4, { size: 10, weight: 700, color: A })
+    text(ctx, `n = ${n}`, X(amp) + 20, yN - 8, { size: 10, weight: 700, color: A })
 
     let hintY = caption(ctx, n === 0 ? 'estado fundamental: mesmo no nível mais baixo ela não fica parada'
       : n >= 7 ? 'n alto: a probabilidade se acumula nas pontas, como no caso clássico'

@@ -705,7 +705,8 @@ export function SimCanvas({
       canvas.__zoom = z
       canvas.__bare = bare
       dirty = true
-      view.w = cw / z; view.h = ch / z
+      // arredonda: sem isso, 743/(743/720) dá 719,9999… e some o painel
+      view.w = Math.round((cw / z) * 1000) / 1000; view.h = ch / z
       view.dpr = dpr; view.zoom = z; view.scale = dpr * z
     }
     resize()

@@ -23,9 +23,10 @@
 //
 // COM DETECTOR: medir por qual fenda a partícula passou destrói a
 // coerência. ψ deixa de ser uma soma de amplitudes e P vira a soma
-// CLÁSSICA das probabilidades: duas manchas, sem franjas. Não é o
+// CLÁSSICA das probabilidades: uma mancha larga, sem franjas. Não é o
 // detector "empurrando" a partícula — é a informação de caminho que
-// mata a interferência.
+// mata a interferência. As fendas estão a nanômetros uma da outra e
+// a tela, longe: as duas manchas caem no mesmo lugar e viram uma só.
 // ═══════════════════════════════════════════════════════════════════
 import { useCallback } from 'react'
 import {
@@ -36,6 +37,9 @@ import {
 const A = ACCENT['fisica-quantica']
 
 const N_BINS = 220
+const SLIT_NM = 8        // largura de cada fenda (nm), fixa: só a distância muda
+const THETA_MAX = 0.012  // ângulo na borda da tela (rad)
+const PX_PER_NM = 0.88   // escala do desenho das fendas
 
 export default function FendaDuplaCanvas({ params, running, resetKey }) {
   const setup = useCallback(() => ({
@@ -53,11 +57,11 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
    */
   const intensity = (yn, slitNm, observe) => {
     // Elétrons lentos (~318 eV): comprimento de onda de de Broglie de
-    // 0,069 nm, fendas a dezenas de nanômetros — franjas a cada ~1 mrad.
+    // 0,069 nm, fendas a dezenas de nanômetros — franjas a cada 0,7 a 3,4 mrad.
     const d = slitNm * 1e-9               // separação entre as fendas
-    const a = d * 0.28                    // largura de cada fenda
+    const a = SLIT_NM * 1e-9              // largura de cada fenda: NÃO depende de d
     const lambda = 68.75e-12              // λ = h/p do elétron
-    const theta = yn * 0.045              // ângulo pequeno
+    const theta = yn * THETA_MAX          // ângulo pequeno
 
     const beta = (Math.PI * a * Math.sin(theta)) / lambda
     const delta = (2 * Math.PI * d * Math.sin(theta)) / lambda
@@ -68,10 +72,9 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
 
     if (observe) {
       // Com informação de caminho: P = |ψ₁|² + |ψ₂|², sem termo cruzado.
-      // Resultado: duas manchas de difração, deslocadas. Sem franjas.
-      const s1 = Math.exp(-((yn - 0.22) ** 2) / (2 * 0.16 ** 2))
-      const s2 = Math.exp(-((yn + 0.22) ** 2) / (2 * 0.16 ** 2))
-      return envelope * (s1 + s2) * 0.5
+      // Cada fenda dá a mesma envoltória, e o deslocamento entre elas
+      // (nanômetros) some na tela. O pico é metade do pico coerente.
+      return envelope * 0.5
     }
     // Coerente: interferência de duas fendas
     return envelope * Math.cos(delta / 2) ** 2
@@ -81,8 +84,10 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
     const slit = p.slitDist ?? 50
     const observe = (p.observing ?? 0) > 50
 
-    if (observe !== s.observing) {
+    // outra montagem, outro experimento: recomeça a contagem
+    if (observe !== s.observing || slit !== s.slit) {
       s.observing = observe
+      s.slit = slit
       s.bins = new Array(N_BINS).fill(0)
       s.hits = 0
       s.flight = []
@@ -133,7 +138,7 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
 
     const gunX = 34
     const wallX = stageW * 0.40
-    const scrX = stageW - 40
+    const scrX = stageW - (compact ? 56 : 40)   // 50 px são das barras
     const cy = h * 0.50
     const scrH = h * 0.72
 
@@ -144,19 +149,20 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
     ctx.lineWidth = 1
     ctx.strokeRect(gunX - 11.5, cy - 8.5, 20, 18)
     text(ctx, 'fonte', gunX - 2, cy + 26, { size: 8, color: C.muted, align: 'center' })
-    text(ctx, '1 elétron', gunX - 2, cy - 18, { size: 8, color: C.muted, align: 'center' })
-    text(ctx, 'por vez', gunX - 2, cy - 8 - 2, { size: 8, color: C.muted, align: 'center' })
+    text(ctx, '1 elétron', gunX - 2, cy - 30, { size: 8, color: C.muted, align: 'center' })
+    text(ctx, 'por vez', gunX - 2, cy - 17, { size: 8, color: C.muted, align: 'center' })
 
     // ══ BARREIRA COM AS DUAS FENDAS ══════════════════════════════
-    const sep = slit * 0.44              // proporcional a d, sem teto nem piso
-    const slitH = 11
+    // distância e largura das fendas na mesma escala
+    const sep = (slit * PX_PER_NM) / 2
+    const slitH = SLIT_NM * PX_PER_NM
     ctx.fillStyle = hexA(C.ink, 0.22)
     // partes cheias da barreira
     ctx.fillRect(wallX - 3, cy - scrH / 2, 6, (scrH / 2) - sep - slitH / 2)
     ctx.fillRect(wallX - 3, cy - sep + slitH / 2, 6, 2 * sep - slitH)
     ctx.fillRect(wallX - 3, cy + sep + slitH / 2, 6, (scrH / 2) - sep - slitH / 2)
 
-    text(ctx, 'd', wallX + 10, cy, { size: 9, weight: 700, color: A })
+    text(ctx, 'd', wallX + 5, cy - sep - 10, { size: 9, weight: 700, color: A })
     ctx.strokeStyle = hexA(A, 0.5)
     ctx.lineWidth = 1
     ctx.beginPath()
@@ -223,9 +229,10 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
     ctx.strokeStyle = hexA(Q.warn, 0.85)
     ctx.lineWidth = 1.5
     ctx.beginPath()
-    for (let i = 0; i <= 160; i++) {
-      const yn = -1 + (i / 160) * 2
-      const I = intensity(yn, slit, observe)
+    for (let i = 0; i <= 600; i++) {
+      const yn = -1 + (i / 600) * 2
+      // as barras vão até o pico, então a curva também
+      const I = intensity(yn, slit, observe) * (observe ? 2 : 1)
       const X = scrX + 16 + I * 34
       const Y = cy + yn * (scrH / 2)
       i === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y)
@@ -247,13 +254,14 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
     readout(ctx, w - 14, 14, [
       { k: 'partículas',   v: s.hits, c: A },
       { k: 'd  entre fendas', v: `${slit} nm` },
+      { k: 'a  largura da fenda', v: `${SLIT_NM} nm` },
       { k: 'λ  do elétron', v: '0,069 nm' },
       { k: 'energia do elétron', v: '318 eV' },
       { k: 'detector',     v: observe ? 'LIGADO' : 'desligado',
         c: observe ? Q.danger : Q.potential },
       { k: 'coerência',    v: observe ? 'destruída' : 'preservada',
         c: observe ? Q.danger : Q.potential },
-      { k: 'padrão',       v: observe ? '2 manchas' : 'franjas', c: Q.warn },
+      { k: 'padrão',       v: observe ? 'mancha lisa' : 'franjas', c: Q.warn },
     ], { title: 'Fenda dupla', anchor: 'right', accent: A, minWidth: 198 })
 
     if (compact) return
@@ -266,8 +274,8 @@ export default function FendaDuplaCanvas({ params, running, resetKey }) {
 
     const curveI = []
     const curveC = []
-    for (let i = 0; i <= 200; i++) {
-      const yn = -1 + (i / 200) * 2
+    for (let i = 0; i <= 600; i++) {
+      const yn = -1 + (i / 600) * 2
       curveI.push([yn, intensity(yn, slit, false)])
       curveC.push([yn, intensity(yn, slit, true)])
     }

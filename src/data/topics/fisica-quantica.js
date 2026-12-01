@@ -131,14 +131,14 @@ export const ARTIGOS = [
       "Colapso da Função de Onda",
       "Observação"
     ],
-    "content": "\n<p>O <strong>experimento da fenda dupla</strong> é chamado por Feynman de 'o coração da mecânica quântica'. Partículas (elétrons, fótons) são lançadas contra uma parede com duas fendas, e o padrão que se forma atrás revela algo impossível na física clássica.</p>\n\n<h2>Interferência de uma Partícula Consigo Mesma</h2>\n<p>Mesmo enviadas uma a uma, as partículas formam faixas de interferência — como se cada uma passasse pelas duas fendas ao mesmo tempo, na forma de onda. É a dualidade onda-partícula em ação.</p>\n\n<h2>O Efeito do Observador</h2>\n<p>O mais estranho: se você instala um detector para ver por qual fenda a partícula passou, o padrão de interferência DESAPARECE e vira duas faixas simples. Observar colapsa a onda. A simulação deixa você ligar e desligar essa observação e ver o padrão mudar.</p>",
+    "content": "\n<p>O <strong>experimento da fenda dupla</strong> é chamado por Feynman de 'o coração da mecânica quântica'. Partículas (elétrons, fótons) são lançadas contra uma parede com duas fendas, e o padrão que se forma atrás revela algo impossível na física clássica.</p>\n\n<h2>Interferência de uma Partícula Consigo Mesma</h2>\n<p>Mesmo enviadas uma a uma, as partículas formam faixas de interferência — como se cada uma passasse pelas duas fendas ao mesmo tempo, na forma de onda. É a dualidade onda-partícula em ação.</p>\n\n<h2>O Efeito do Observador</h2>\n<p>O mais estranho: se você instala um detector para ver por qual fenda a partícula passou, o padrão de interferência DESAPARECE e sobra uma mancha larga e lisa, sem faixas. Observar colapsa a onda. A simulação deixa você ligar e desligar essa observação e ver o padrão mudar.</p>",
     "relatedIds": [
       "efeito-fotoeletrico"
     ],
     "simulation": {
       "component": "fenda-dupla",
       "subtitle": "Experimento da Fenda Dupla",
-      "about": "Partículas são enviadas uma a uma contra duas fendas, e o histograma acumula onde elas chegam. Sem observação, emerge o padrão de interferência (faixas claras e escuras) — cada partícula interfere consigo mesma, como uma onda que passa pelas duas fendas. Ligue a observação de qual-caminho e o padrão colapsa em duas faixas simples: medir por onde a partícula passou destrói a coerência. Ajuste a distância entre as fendas para ver as franjas se aproximarem ou se afastarem.",
+      "about": "Partículas são enviadas uma a uma contra duas fendas, e o histograma acumula onde elas chegam. Sem observação, emerge o padrão de interferência (faixas claras e escuras) — cada partícula interfere consigo mesma, como uma onda que passa pelas duas fendas. Ligue a observação de qual-caminho e as franjas somem: sobra uma mancha larga e lisa, porque medir por onde a partícula passou destrói a coerência. Você talvez já tenha visto esse resultado desenhado como duas faixas, mas, com fendas tão próximas e a tela distante, as manchas das duas caem no mesmo lugar. Ajuste a distância entre as fendas: quanto mais afastadas, mais estreitas as franjas. A mancha que as envolve não muda, porque depende só da largura de cada fenda, que é fixa.",
       "icon": "atom",
       "iconColor": "#7a8fa8",
       "controls": [

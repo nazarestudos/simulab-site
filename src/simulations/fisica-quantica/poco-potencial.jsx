@@ -100,8 +100,8 @@ export default function PocoPotencialCanvas({ params, running, resetKey }) {
     ctx.beginPath()
     ctx.moveTo(wx0, top - 6); ctx.lineTo(wx0, base); ctx.lineTo(wx1, base); ctx.lineTo(wx1, top - 6)
     ctx.stroke()
-    text(ctx, 'V = ∞', wx0 - 13, top + 10, { size: 9, color: C.muted, align: 'center' })
-    text(ctx, 'V = ∞', wx1 + 13, top + 10, { size: 9, color: C.muted, align: 'center' })
+    text(ctx, 'V = ∞', wx0 - 6, top + 10, { size: 9, color: C.muted, align: 'right' })
+    text(ctx, 'V = ∞', wx1 + 6, top + 10, { size: 9, color: C.muted })
     text(ctx, `L = ${L.toFixed(2)} nm`, (wx0 + wx1) / 2, base + 18, { size: 10, weight: 700, color: C.ink, align: 'center' })
 
     // ── Níveis de energia (escala real: Eₙ ∝ n²) ──────────────────

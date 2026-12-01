@@ -198,7 +198,7 @@ export default function RedeNeuralCanvas({ params, running, resetKey }) {
     const { w, h } = view
     clear(ctx, view)
 
-    const compact = w < 760
+    const compact = w < 720
     const stageW = compact ? w : w * 0.42
 
     // ══ FRONTEIRA DE DECISÃO ═════════════════════════════════════
@@ -328,7 +328,8 @@ export default function RedeNeuralCanvas({ params, running, resetKey }) {
     const gy = h * 0.62
     const gh = h - gy - 52
 
-    caption(ctx, 'Perda e acurácia', gx, gy - 10, A)
+    // gráfico estreito: a legenda colorida já serve de título
+    if (gw >= 200) caption(ctx, 'Perda e acurácia', gx, gy - 10, A)
     plot(ctx, { x: gx, y: gy, w: gw, h: gh }, {
       xDomain: [Math.max(0, s.epoch - 400), Math.max(60, s.epoch)],
       // Folga nas pontas: convergida, a acurácia encosta em 1 e a perda em

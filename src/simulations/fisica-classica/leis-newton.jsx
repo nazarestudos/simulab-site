@@ -207,7 +207,7 @@ export default function LeisNewtonCanvas({ params, running, resetKey }) {
 
     // ── Energia: W_F = K + Q (teorema trabalho–energia) ───────────
     const K = 0.5 * m * s.v * s.v
-    const eb0 = 22
+    const eb0 = compact ? stageW - 140 : 22     // no celular, longe da seta P
     const ebY = h - 96
     caption(ctx, 'Divisão do trabalho W', eb0, ebY - 10, A)
     bars(ctx, eb0, ebY, 78, 60, [
@@ -215,7 +215,7 @@ export default function LeisNewtonCanvas({ params, running, resetKey }) {
       { label: 'K', value: K,        max: s.Wf || 1, color: Q.kinetic },
       { label: 'Q', value: s.Q,      max: s.Wf || 1, color: Q.thermal },
     ], { barWidth: 16 })
-    text(ctx, 'W = K + Q', eb0, h - 12, { size: 9, color: C.muted })
+    text(ctx, 'W = K + Q', eb0, h - 6, { size: 9, color: C.muted })
 
     // ── Leituras ──────────────────────────────────────────────────
     readout(ctx, w - 14, 14, [

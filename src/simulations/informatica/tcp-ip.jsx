@@ -129,7 +129,7 @@ export default function TcpIpCanvas({ params, running, resetKey }) {
 
     const loss = (p.lossRate ?? 5) / 100
 
-    const compact = w < 760
+    const compact = w < 720
     const stageW = compact ? w : w * 0.46
 
     // ══ CLIENTE ↔ SERVIDOR ═══════════════════════════════════════
@@ -141,10 +141,10 @@ export default function TcpIpCanvas({ params, running, resetKey }) {
     // torres
     const host = (x, label, col) => {
       ctx.fillStyle = hexA(col, 0.14)
-      ctx.fillRect(x - 22, top - 34, 44, 26)
+      ctx.fillRect(x - 32, top - 34, 64, 26)
       ctx.strokeStyle = hexA(col, 0.7)
       ctx.lineWidth = 1.2
-      ctx.strokeRect(x - 21.5, top - 33.5, 43, 26)
+      ctx.strokeRect(x - 31.5, top - 33.5, 63, 26)
       text(ctx, label, x, top - 17, { size: 9, weight: 700, color: col, align: 'center' })
       // linha do tempo
       ctx.strokeStyle = hexA(C.ink, 0.10)
@@ -276,7 +276,7 @@ export default function TcpIpCanvas({ params, running, resetKey }) {
     const gx = stageW + 50
     const gw = w - gx - 26
     const gy = h * 0.16
-    const gh = h - gy - 66
+    const gh = h - gy - 80
 
     caption(ctx, 'Controle de congestionamento · AIMD', gx, gy - 12, A)
 
